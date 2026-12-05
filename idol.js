@@ -142,7 +142,7 @@ export function idolView(id) {
         <img class="idol-portrait" src="${asset(idol.portrait)}" alt="${escape(idol.name)}的照片" width="1298" height="960" decoding="async">
         <div>
           <p class="article-meta">${escape(idol.tagline)}</p>
-          <h1>${escape(idol.name)}<span class="idol-dot">。</span></h1>
+          <h1><span data-about-mark="${escape(id)}">${escape(idol.name)}</span><span class="idol-dot">。</span></h1>
           <p class="article-lead">${escape(idol.lead)}</p>
           <div class="idol-links"><a class="text-link" href="${idol.weibo}" target="_blank" rel="noopener noreferrer">微博主页 ↗</a><a class="text-link" href="#/about/${id}/photos">收藏图片 →</a></div>
         </div>
@@ -162,14 +162,14 @@ export function idolView(id) {
   </article>`;
 }
 
-export function idolPhotosView(id) {
+export function idolPhotosView(id, returnToAbout) {
   const idol = idols[id];
   if (!idol) return '';
   // 收藏图片页：影集同款瓦片网格，不细分画幅、按画幅比先宽后窄排；放大走影集同款查看器（原图），下载给真原件。
   const download = photo => `./杨超越/${encodeURIComponent(photo.source)}?download`;
   return `<article class="photography-page idol-photos wrap">
-    <div class="photo-detail-top"><a href="#/about/${id}" class="photo-back">← 返回个人介绍</a></div>
-    <header class="photography-header"><h1>收藏图片</h1><p>${escape(idol.name)} · ${idolPhotos.length} 张收藏</p></header>
+    <div class="photo-detail-top"><a href="${returnToAbout ? '#/about' : '#/about/' + id}" class="photo-back">${returnToAbout ? '← 回到关于' : '← 返回个人介绍'}</a></div>
+    <header class="photography-header"><h1><span data-about-mark="${escape(id)}-photos">收藏图片</span></h1><p>${escape(idol.name)} · ${idolPhotos.length} 张收藏</p></header>
     <div class="photo-grid idol-grid">${idolPhotos.map(photo => `
       <button class="photo-tile idol-tile" type="button" data-photo-zoom data-view-src="${photo.zoom}" data-view-width="${photo.width}" data-view-height="${photo.height}" data-view-title="${photo.download.replace(/\.\w+$/, '')}" data-download="${download(photo)}" data-download-name="${photo.download}" aria-label="放大查看">
         <figure><div class="photo-tile-frame" style="--photo-ratio:${photo.width / photo.height}"><img src="./IdolPhotos/${photo.file}" width="${photo.width}" height="${photo.height}" alt="${escape(idol.name)}" loading="lazy" decoding="async"></div></figure>

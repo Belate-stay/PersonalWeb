@@ -2,6 +2,7 @@ import { asset, projects, articles, projectLogo } from './content.js';
 import { homeMarkup as homeView } from './home.js';
 import { articleBodies } from './article-bodies.js';
 import { personalArticleBodies } from './personal-articles.js';
+import { novels, novelEntries } from './novels.js';
 import { galleryView, photoView } from './photography.js';
 import { idolView, idolPhotosView } from './idol.js';
 import { idolPhotos } from './idol-photos.js';
@@ -33,7 +34,7 @@ const parrotLink = (href, label, className = '', attrs = '') => parrotButton(hre
 const image = (file, alt, cls = '', eager = false) => `<img src="${asset(file)}" alt="${alt}" class="${cls}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 
 export function articleRows(items = articles) {
-  return items.map(a => `<a href="#/article/${a.id}" class="article-row" data-category="${a.category}">
+  return items.map(a => `<a href="${a.href ?? `#/article/${a.id}`}" class="article-row" data-category="${a.category}" data-entry-id="${a.id}">
     <time class="article-date" datetime="${a.date.replaceAll('.', '-')}">${a.date}</time>
     <span class="article-category">${a.category}</span>
     <div class="article-row-copy"><h3>${a.title}</h3><p>${a.summary}</p></div>${arrow}
@@ -102,7 +103,61 @@ export function projectView(id) {
 
 export function journalView() {
   const categories = [...new Set(articles.map(a => a.category))];
-  return `<section class="journal-page wrap"><header class="page-title"><h1>文字与记录<span>。</span></h1><div class="journal-intro"><p>收录我在 CSDN 写过的项目记录和工具观察，也有自己的散文，记下日常和当时的心情。</p>${parrotButton('https://blog.csdn.net/weixin_51354748', ['CSDN', '主页'], 'journal-csdn', 'CSDN 主页', ' target="_blank" rel="noopener noreferrer"')}</div></header><div class="filters" role="group" aria-label="按主题筛选文章"><button class="is-active" data-filter="全部" aria-pressed="true">全部 <span>${articles.length}</span></button>${categories.map(c => `<button data-filter="${c}" aria-pressed="false">${c}</button>`).join('')}</div><div class="article-list" aria-live="polite">${articleRows()}</div><p class="journal-footnote">按发表或写作日期排列。保留原文的段落与配图，旧文章中的观点、价格和版本对应当时的语境。</p></section>`;
+  categories.splice(categories.indexOf('散文') + 1, 0, '小说');
+  const entries = [...articles, ...novelEntries].sort((a, b) => b.date.localeCompare(a.date));
+  return `<section class="journal-page wrap"><header class="page-title"><h1>文字与记录<span>。</span></h1><div class="journal-intro"><p>收录我在 CSDN 写过的项目记录和工具观察，也有记下日常心情的散文，以及正在写的小说。</p>${parrotButton('https://blog.csdn.net/weixin_51354748', ['CSDN', '主页'], 'journal-csdn', 'CSDN 主页', ' target="_blank" rel="noopener noreferrer"')}</div></header><div class="filters" role="group" aria-label="按主题筛选文章"><button class="is-active" data-filter="全部" aria-pressed="true">全部 <span>${entries.length}</span></button>${categories.map(c => `<button data-filter="${c}" aria-pressed="false">${c}</button>`).join('')}</div><div class="article-list" aria-live="polite">${articleRows(entries)}</div><p class="journal-footnote">按发表、写作或收录日期排列。保留原文的段落与配图，旧文章中的观点、价格和版本对应当时的语境。</p></section>`;
+}
+
+
+function chapterExcerpt(chapter) {
+  const opening = chapter.paragraphs.filter(text => text.trim() && text !== '[分割线]' && !chapter.illustrations?.[text]).slice(0, 2).join(' ');
+  return opening.length > 48 ? opening.slice(0, 48) + '…' : opening;
+}
+
+function novelChapterView(book, chapter) {
+  const bookHref = `#/novel/${book.id}`;
+  const paragraphs = chapter.paragraphs.map(text => {
+    const marker = text.trim();
+    if (marker === '[分割线]') return '<hr class="novel-divider">';
+    const image = chapter.illustrations?.[marker];
+    if (image?.file) {
+      return `<figure class="novel-illustration"><img src="${asset(image.file)}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" loading="lazy" decoding="async"></figure>`;
+    }
+    return `<p${!marker ? ' class="novel-blank" aria-hidden="true"' : ''}>${escape(text)}</p>`;
+  }).join('');
+  const note = chapter.illustrationNote ? `<p class="novel-illustration-note">${escape(chapter.illustrationNote)}</p>` : '';
+  return `<article class="article-page novel-page novel-reader wrap">
+    <header class="novel-reader-header">
+      <a href="${bookHref}" class="back-link">← 《${escape(book.title)}》目录</a>
+      <div class="novel-reader-heading"><h1>${escape(chapter.title)}</h1><button type="button" class="article-type-toggle" aria-pressed="false">放大正文 Aa</button></div>
+    </header>
+    <div class="novel-prose">${paragraphs}</div>
+    <footer class="novel-reader-footer">
+      ${note}
+      <a href="${bookHref}" class="back-link">← 回到章节目录</a>
+    </footer>
+  </article>`;
+}
+
+function novelView(id, chapterId) {
+  const book = novels.find(item => item.id === id);
+  const chapter = book.chapters.find(item => item.id === chapterId);
+  if (chapter) return novelChapterView(book, chapter);
+  return `<article class="novel-page novel-book wrap">
+    <a href="#/journal" class="back-link">← 回到文字</a>
+    <header class="novel-book-head">
+      <div class="novel-book-title">
+        <p class="novel-status">${escape(book.status)}</p>
+        <h1>${escape(book.title)}</h1>
+        <ul class="novel-tags" aria-label="小说标签">${book.tags.map(tag => `<li>#${escape(tag)}</li>`).join('')}</ul>
+      </div>
+      <figure class="novel-cover"><img src="${asset(book.cover.file)}" width="${book.cover.width}" height="${book.cover.height}" alt="" decoding="async"></figure>
+    </header>
+    <nav class="novel-contents" aria-labelledby="novel-toc-title">
+      <h2 id="novel-toc-title">章节目录</h2>
+      <ol class="novel-chapters">${book.chapters.map(item => `<li><a href="#/novel/${book.id}/${item.id}"><div><h3>${escape(item.title)}</h3><p>${escape(chapterExcerpt(item))}</p></div><span aria-hidden="true">→</span></a></li>`).join('')}</ol>
+    </nav>
+  </article>`;
 }
 
 export function articleView(id) {
@@ -120,7 +175,8 @@ export function articleView(id) {
   const controls = `<button class="article-type-toggle" aria-pressed="false">放大正文 Aa</button>`;
   const copy = '<button class="copy-link">复制本页链接 ↗</button><span class="copy-status" role="status"></span>';
   const related = a.related ? `<a class="related-project glass-card tilt-card" href="#/project/${a.related}">${projectLogo(a.related)}<span>与这段探索有关的作品</span><h3>${projects[a.related].name} ${arrow}</h3><p>${projects[a.related].summary}</p></a>` : '';
-  return `<article class="article-page article-fulltext${a.url ? '' : ' article-essay'}">
+  const prose = a.category === '散文' || a.category === 'AI 与实践';
+  return `<article class="article-page article-fulltext${a.url ? '' : ' article-essay'}${prose ? ' article-prose' : ''}">
     <header class="article-header wrap"><a href="#/journal" class="back-link">← 回到文字</a>${meta}</header>
     <div class="reading-layout wrap">
       ${body.sections.length ? contents(body.sections, true) : ''}
@@ -139,7 +195,7 @@ function socialSection() {
   const qr = asset('belate-wechat.png');
   return `<h2 class="wrap about-social-title" id="social-title">社交</h2>
     <div class="about-social-zone wrap" id="social">
-    <section class="about-social frosted-glass" aria-labelledby="social-title">
+    <section class="about-social" aria-labelledby="social-title">
       <div><p>FreeChat/Codex-Continue/WZTI 用户？<br>摄影爱好者？<br>Vibe Coding工程师？<br>程序员大佬？<br>村村月芽？<br>王者/端瓦玩家？<br>或者是纯交友？<br>都欢迎加我的微信！</p></div>
       <figure>
         <button class="about-qr" type="button" aria-label="放大微信二维码" aria-haspopup="dialog" aria-expanded="false" aria-controls="image-dialog" data-image="${qr}" data-caption="微信扫一扫" data-qr-preview>
@@ -148,7 +204,7 @@ function socialSection() {
         </button>
       </figure>
     </section>
-    <p class="social-hint">点我试试</p>
+    <button class="social-hint" type="button">点我试试</button>
   </div>`;
 }
 
@@ -181,11 +237,22 @@ function agentsSection() {
 export function aboutView() {
   return `<article class="about-page">
     <div class="about-intro">
-      <canvas class="about-ascii" aria-hidden="true"></canvas>
-      <button class="about-field-switch" type="button" role="switch" aria-checked="true"><span>动态背景</span><span class="about-field-track" aria-hidden="true"></span></button>
-      <header class="page-title wrap"><h1 class="about-type-title"><span class="about-type-text">Hello, I'm Belate</span><span class="about-title-dot">.</span><span class="about-caret" aria-hidden="true"></span></h1><p class="about-lead"><span class="about-lead-line"><span class="about-lead-ghost" aria-hidden="true">一个计算机专业学生。</span><span class="about-lead-typed"><span class="about-lead-text">一个计算机专业学生。</span><span class="about-caret" aria-hidden="true"></span></span></span><span class="about-lead-line"><span class="about-lead-ghost" aria-hidden="true">在代码与日常之间，保留一点自己的观察。</span><span class="about-lead-typed"><span class="about-lead-text">在代码与日常之间，保留一点自己的观察。</span><span class="about-caret" aria-hidden="true"></span></span></span></p></header>
+      <canvas class="about-particles" aria-hidden="true"></canvas>
+      <header class="page-title wrap">
+        <h1 class="about-type-title" aria-label="Hello, I'm Belate."><span class="about-type-text">Hello, I'm Belate</span><span class="about-title-dot">.</span><span class="about-caret" aria-hidden="true"></span></h1>
+        <p class="about-lead">
+          <span class="about-lead-line">一个计算机专业学生。</span>
+          <span class="about-lead-line"><span class="about-lead-phrase">在代码与日常之间，</span><span class="about-lead-phrase">保留一点自己的观察。</span></span>
+        </p>
+      </header>
+      <button type="button" class="about-scroll-cue" aria-controls="about-more">
+        <span class="about-scroll-prompt">
+          <span>下滑获取更多信息</span>
+          <span class="about-scroll-arrow">${icon('arrow-left', { size: 19 })}</span>
+        </span>
+      </button>
     </div>
-    <div class="about-continuation">
+    <div class="about-continuation" id="about-more" tabindex="-1">
       <div class="about-panorama">${image('photo-seaside-1600.webp', '《剪影》，日落时分的海边浅水与人群', '', true)}</div>
       <div class="about-reading wrap">
         <div class="about-reading-title"><h2>从“我需要”，<br>到“我来做一个”。</h2></div>
@@ -204,76 +271,76 @@ export function aboutView() {
       <section class="about-hobbies" id="hobbies" aria-labelledby="about-hobbies-title">
         <h2 class="wrap" id="about-hobbies-title">爱好</h2>
         <div class="hobby-feed wrap">
-          <section class="hobby-block" id="hobby-idol">
-            <p class="hobby-tag">理想型<span class="hobby-fold-arrow" aria-hidden="true">›</span></p>
-            <article class="hobby-post frosted-glass">
+          <section class="hobby-block" id="hobby-idol" aria-labelledby="hobby-idol-title">
+            <h3 class="hobby-tag" id="hobby-idol-title">理想型</h3>
+            <article class="hobby-post">
               <header class="hobby-head">
                 <img class="hobby-avatar" src="${asset('yang-chaoyue-avatar.jpg')}" alt="杨超越的微博头像" width="482" height="483" loading="lazy" decoding="async">
-                <h3 class="hobby-title"><a href="https://weibo.com/u/5644764907" target="_blank" rel="noopener noreferrer">杨超越<span class="hobby-title-hint">微博 ↗</span></a></h3>
+                <h4 class="hobby-title"><a href="https://weibo.com/u/5644764907" target="_blank" rel="noopener noreferrer"><span data-about-mark="yang-chaoyue">杨超越</span><span class="hobby-title-hint">微博 ↗</span></a></h4>
               </header>
               <nav class="hobby-links" aria-label="杨超越相关页面">
-                <a href="#/about/yang-chaoyue"><span class="hobby-link-title">个人介绍</span><span class="hobby-link-sub">早年经历 · 演艺经历 · 主要作品</span><span class="hobby-link-arrow" aria-hidden="true">→</span></a>
-                <a href="#/about/yang-chaoyue/photos"><span class="hobby-link-title">收藏图片</span><span class="hobby-link-sub">${idolPhotos.length} 张收藏</span><span class="hobby-link-arrow" aria-hidden="true">→</span></a>
+                <a href="#/about/yang-chaoyue"><span class="hobby-link-title">个人介绍</span><span class="hobby-link-sub">早年经历 · 演艺经历 · 主要作品</span><span class="hobby-link-arrow">${icon('arrow-left', { size: 17 })}</span></a>
+                <a href="#/about/yang-chaoyue/photos"><span class="hobby-link-title" data-about-mark="yang-chaoyue-photos">收藏图片</span><span class="hobby-link-sub">${idolPhotos.length} 张收藏</span><span class="hobby-link-arrow">${icon('arrow-left', { size: 17 })}</span></a>
               </nav>
             </article>
           </section>
-          <section class="hobby-block" id="hobby-vision">
-            <p class="hobby-tag">愿景<span class="hobby-fold-arrow" aria-hidden="true">›</span></p>
-            <article class="hobby-post frosted-glass vision-card">
+          <section class="hobby-block" id="hobby-vision" aria-labelledby="hobby-vision-title">
+            <h3 class="hobby-tag" id="hobby-vision-title">愿景</h3>
+            <article class="hobby-post vision-card">
               <div class="vision-head">
-                <a class="vision-logo" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" aria-label="前往 Google 官网"><img src="${asset('google-logo.svg')}" alt="Google 标志" width="48" height="48" loading="lazy" decoding="async"></a>
+                <a class="vision-logo" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" aria-label="前往 Google 官网"><img data-about-mark="google" src="${asset('google-logo.svg')}" alt="Google 标志" width="48" height="48" loading="lazy" decoding="async"></a>
                 <div class="vision-copy">
-                  <h3 class="vision-name"><a class="vision-name-mark-link" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><img class="vision-name-mark vision-name-mark--google" src="${asset('google-wordmark.svg')}" alt="Google" width="74" height="24" loading="lazy" decoding="async"></a></h3>
+                  <h4 class="vision-name"><a class="vision-name-mark-link" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><img class="vision-name-mark vision-name-mark--google" src="${asset('google-wordmark.svg')}" alt="Google" width="74" height="24" loading="lazy" decoding="async"></a></h4>
                   <p class="vision-tagline">开源与生态最高的山</p>
                 </div>
               </div>
-              <a class="vision-entry" href="#/about/google"><span class="vision-entry-title">公司介绍</span><span class="vision-entry-sub">从搜索到 Android、Chrome 与 Transformer</span><span class="vision-entry-arrow" aria-hidden="true">→</span></a>
+              <a class="vision-entry" href="#/about/google"><span class="vision-entry-title">公司介绍</span><span class="vision-entry-sub">从搜索到 Android、Chrome 与 Transformer</span><span class="hobby-link-arrow">${icon('arrow-left', { size: 17 })}</span></a>
             </article>
-            <article class="hobby-post frosted-glass vision-card">
+            <article class="hobby-post vision-card">
               <div class="vision-head">
-                <a class="vision-logo" href="https://www.mi.com/" target="_blank" rel="noopener noreferrer" aria-label="前往小米官网"><img src="${asset('xiaomi-logo.svg')}" alt="小米标志" width="48" height="48" loading="lazy" decoding="async"></a>
+                <a class="vision-logo" href="https://www.mi.com/" target="_blank" rel="noopener noreferrer" aria-label="前往小米官网"><img data-about-mark="xiaomi" src="${asset('xiaomi-logo.svg')}" alt="小米标志" width="48" height="48" loading="lazy" decoding="async"></a>
                 <div class="vision-copy">
-                  <h3 class="vision-name"><a class="vision-name-mark-link" href="https://www.mi.com/" target="_blank" rel="noopener noreferrer"><img class="vision-name-mark" src="${asset('xiaomi-wordmark.svg')}" alt="Xiaomi" width="280" height="47" loading="lazy" decoding="async"></a></h3>
+                  <h4 class="vision-name"><a class="vision-name-mark-link" href="https://www.mi.com/" target="_blank" rel="noopener noreferrer"><img class="vision-name-mark" src="${asset('xiaomi-wordmark.svg')}" alt="Xiaomi" width="280" height="47" loading="lazy" decoding="async"></a></h4>
                   <p class="vision-tagline">科技不再高高在上，科技必须服务于每一个人</p>
                 </div>
               </div>
-              <a class="vision-entry" href="#/about/xiaomi"><span class="vision-entry-title">公司介绍</span><span class="vision-entry-sub">从 1999 元手机到 AIoT、汽车与 MiMo</span><span class="vision-entry-arrow" aria-hidden="true">→</span></a>
+              <a class="vision-entry" href="#/about/xiaomi"><span class="vision-entry-title">公司介绍</span><span class="vision-entry-sub">从 1999 元手机到 AIoT、汽车与 MiMo</span><span class="hobby-link-arrow">${icon('arrow-left', { size: 17 })}</span></a>
             </article>
           </section>
           <details class="hobby-fold" id="hobby-game">
-            <summary class="hobby-fold-title">游戏<span class="hobby-fold-arrow" aria-hidden="true">›</span></summary>
-            <div class="hobby-shots">${[
+            <summary class="hobby-fold-title">游戏<span class="hobby-fold-arrow">${icon('chevron-right', { size: 17 })}</span></summary>
+            <div class="hobby-reveal"><div class="hobby-shots">${[
               ['game-01.webp', 1400, 630], ['game-02.webp', 1400, 630], ['game-03.webp', 1400, 630],
               ['game-04.webp', 1400, 1050], ['game-05.webp', 1400, 1050], ['game-06.webp', 1400, 1050], ['game-07.webp', 1400, 1050],
-            ].map(([file, w, h]) => `<img src="${asset(file)}" alt="游戏截图" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div>
+            ].map(([file, w, h]) => `<img src="${asset(file)}" alt="游戏截图" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div></div>
           </details>
           <details class="hobby-fold" id="hobby-cooking">
-            <summary class="hobby-fold-title">烹饪<span class="hobby-fold-arrow" aria-hidden="true">›</span></summary>
-            <div class="hobby-shots">${[
+            <summary class="hobby-fold-title">烹饪<span class="hobby-fold-arrow">${icon('chevron-right', { size: 17 })}</span></summary>
+            <div class="hobby-reveal"><div class="hobby-shots">${[
               ['cooking-01.webp', 1400, 1050], ['cooking-02.webp', 1400, 1050], ['cooking-03.webp', 1324, 1400],
               ['cooking-04.webp', 1324, 1400], ['cooking-05.webp', 1324, 1400], ['cooking-06.webp', 1324, 1400],
               ['cooking-07.webp', 1200, 1200], ['cooking-08.webp', 1400, 1400], ['cooking-09.webp', 1400, 1400],
               ['cooking-10.webp', 1008, 1400], ['cooking-11.webp', 1324, 1400], ['cooking-12.webp', 1400, 1400],
               ['cooking-13.webp', 1400, 1400],
-            ].map(([file, w, h]) => `<img src="${asset(file)}" alt="烹饪记录" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div>
+            ].map(([file, w, h]) => `<img src="${asset(file)}" alt="烹饪记录" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div></div>
           </details>
           <details class="hobby-fold" id="hobby-shows">
-            <summary class="hobby-fold-title">追剧<span class="hobby-fold-arrow" aria-hidden="true">›</span></summary>
-            <div class="hobby-shots">${[
+            <summary class="hobby-fold-title">追剧<span class="hobby-fold-arrow">${icon('chevron-right', { size: 17 })}</span></summary>
+            <div class="hobby-reveal"><div class="hobby-shots">${[
               ['show-01.webp', 1400, 1050, '《书卷一梦》'], ['show-02.webp', 1400, 1050, '《今天是太阳雨》'],
               ['show-03.webp', 1400, 1050, '《你好，旧时光》'], ['show-04.webp', 1400, 1050, '《偷偷藏不住》'],
               ['show-05.webp', 1400, 1050, '《入青云》'], ['show-06.webp', 1400, 1050, '《北上》'],
               ['show-07.webp', 1400, 1050, '《周生如故》'], ['show-08.webp', 1400, 1050, '《微微一笑很倾城》'],
               ['show-09.webp', 1400, 1050, '《长月烬明》'], ['show-10.webp', 1400, 1050, '《许我耀眼》'],
-            ].map(([file, w, h, title]) => `<figure class="hobby-shot"><img src="${asset(file)}" alt="${escape(title)}" width="${w}" height="${h}" loading="lazy" decoding="async"><figcaption class="hobby-shot-name" title="${escape(title)}">${escape(title)}</figcaption></figure>`).join('')}</div>
+            ].map(([file, w, h, title]) => `<figure class="hobby-shot"><img src="${asset(file)}" alt="${escape(title)}" width="${w}" height="${h}" loading="lazy" decoding="async"><figcaption class="hobby-shot-name" title="${escape(title)}">${escape(title)}</figcaption></figure>`).join('')}</div></div>
           </details>
           <details class="hobby-fold" id="hobby-other">
-            <summary class="hobby-fold-title">其他<span class="hobby-fold-arrow" aria-hidden="true">›</span></summary>
-            <div class="hobby-shots">${[
+            <summary class="hobby-fold-title">其他<span class="hobby-fold-arrow">${icon('chevron-right', { size: 17 })}</span></summary>
+            <div class="hobby-reveal"><div class="hobby-shots">${[
               ['other-01.webp', 1024, 1024], ['other-02.webp', 1000, 563], ['other-03.webp', 1400, 1054],
               ['other-04.webp', 1400, 1867], ['other-05.webp', 1400, 1859], ['other-06.webp', 1400, 1050],
               ['other-07.webp', 1400, 1050],
-            ].map(([file, w, h]) => `<img src="${asset(file)}" alt="其他记录" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div>
+            ].map(([file, w, h]) => `<img src="${asset(file)}" alt="其他记录" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('')}</div></div>
           </details>
         </div>
       </section>
@@ -311,15 +378,16 @@ export function sourcesView() {
   </article>`;
 }
 
-export function renderView(route) {
+export function renderView(route, { returnToAbout = false } = {}) {
   if (route.type === 'project') return projectView(route.id);
   if (route.type === 'article') return articleView(route.id);
   if (route.type === 'journal') return journalView();
+  if (route.type === 'novel') return novelView(route.id, route.chapter);
   if (route.type === 'about') return aboutView();
   if (route.type === 'photography') return galleryView();
   if (route.type === 'photo') return photoView(route.id);
   if (route.type === 'idol') return idolView(route.id);
-  if (route.type === 'idol-photos') return idolPhotosView(route.id);
+  if (route.type === 'idol-photos') return idolPhotosView(route.id, returnToAbout);
   if (route.type === 'vision') return visionView(route.id);
   if (route.type === 'third-party') return sourcesView();
   return homeView();

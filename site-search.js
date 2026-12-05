@@ -1,11 +1,13 @@
 import { asset, projects, articles, projectLogo } from './content.js';
 import { icon } from './icons.js';
 import { photos } from './photos.js';
+import { novelEntries } from './novels.js';
 import { photoDetailHref } from './photography.js';
 
 const pages = [
   ...Object.entries(projects).map(([id, p]) => ({ title: p.name, summary: p.summary, category: '作品', href: `#/project/${id}` })),
   ...articles.map(a => ({ title: a.title, summary: a.summary, category: a.category, href: `#/article/${a.id}` })),
+  ...novelEntries,
   ...photos.map(photo => ({ title: photo.title, filename: photo.file, summary: photo.place, category: '摄影', href: photoDetailHref(photo) })),
   { title: '关于 Belate', summary: '计算机专业学生，AI 协作、作品与日常影像。', category: '关于', href: '#/about' },
   // 关于页的页内区块：href 的 ?focus= 由路由解析，点击后滚到对应位置（折叠图组会自动展开）。

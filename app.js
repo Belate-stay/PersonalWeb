@@ -2,6 +2,7 @@ import { animate, stagger, scroll, inView } from './vendor/motion.js';
 import { initWheelScroll, shouldDismiss } from './motion.js';
 import { readRoute } from './routes.js';
 import { renderView } from './views.js';
+import { novels } from './novels.js';
 import { projects, articles, asset } from './content.js';
 import { initGlass } from './glass.js';
 import { mountHome, prepareHome } from './home.js';
@@ -42,7 +43,17 @@ function visibleSource(element) {
   const box = element.getBoundingClientRect();
   return box.width > 1 && box.height > 1 && box.bottom > 0 && box.top < innerHeight;
 }
+function isAboutDetail(value) {
+  return ['vision', 'idol', 'idol-photos'].includes(value?.type);
+}
 function routeMorph(link, next) {
+  const detail = route?.type === 'about' ? next : next.type === 'about' ? route : null;
+  if (isAboutDetail(detail)) {
+    const mark = detail.type === 'idol-photos' ? detail.id + '-photos' : detail.id;
+    const selector = '[data-about-mark="' + CSS.escape(mark) + '"]';
+    const source = $(selector, main);
+    if (visibleSource(source)) return { source, dest: selector, name: 'about-detail' };
+  }
   if (next.type === 'project') {
     if (link?.closest('.case-switch')) return null;
     const source = link
@@ -63,17 +74,46 @@ let pendingRoute = null;
 let demoResize = null;
 const positions = new Map();
 const historyPositions = new Map();
+const aboutHistory = new Map();
+let aboutHistoryId;
 let historyId = history.state?.belateEntry || Date.now();
 let nextHistoryId = Math.max(Date.now(), historyId);
 if (!history.state?.belateEntry) history.replaceState({ ...history.state, belateEntry: historyId, scrollY: 0 }, '', location.href);
 history.scrollRestoration = 'manual';
 
-function key(value) { return `${value.type}/${value.id || ''}`; }
+function rememberAbout(focused = document.activeElement) {
+  if (route?.type !== 'about' || aboutHistoryId !== historyId) return;
+  if (!focused?.closest('.about-page')) focused = document.activeElement;
+  const href = focused?.closest('.about-page') && focused.getAttribute('href');
+  let focus = href ? 'a[href="' + CSS.escape(href) + '"]' : null;
+  if (focused?.matches('.hobby-fold > summary')) focus = '#' + CSS.escape(focused.parentElement.id) + ' > summary';
+  else if (focused?.matches('.about-qr, .social-hint, .about-scroll-cue')) focus = '.' + focused.classList[0];
+  else if (focused?.id === 'about-more') focus = '#about-more';
+  const open = $$('.hobby-fold > summary[aria-expanded="true"]', main).map(summary => summary.parentElement.id);
+  const state = { open, focus };
+  aboutHistory.set(historyId, state);
+  return state;
+}
+
+function restoreAboutFolds(state) {
+  if (!state) return;
+  for (const fold of $$('.hobby-fold', main)) {
+    const summary = fold.firstElementChild;
+    const open = state.open.includes(fold.id);
+    if (fold.open === open && summary.getAttribute('aria-expanded') === String(!open)) summary.click();
+    else fold.open = open;
+  }
+}
+
+function key(value) { return `${value.type}/${value.id || ''}${value.chapter ? `/${value.chapter}` : ''}`; }
 // 搜索跳到页内区块：折叠的爱好图组先展开，再滚到它面前。
 function scrollToFocus(id) {
   const target = document.getElementById(id);
   if (!target) return;
-  if (target.tagName === 'DETAILS' && !target.open) target.open = true;
+  if (target.tagName === 'DETAILS') {
+    if (!target.open) target.open = true;
+    else $('summary[aria-expanded="false"]', target)?.click();
+  }
   target.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
 }
 function galleryImage(title) {
@@ -119,6 +159,11 @@ function stopRouteEffects() {
 function pageTitle(next) {
   if (next.type === 'project') return `${projects[next.id].name} · Belate`;
   if (next.type === 'article') return `${articles.find(a => a.id === next.id).title} · Belate`;
+  if (next.type === 'novel') {
+    const book = novels.find(item => item.id === next.id);
+    const chapter = book.chapters.find(item => item.id === next.chapter);
+    return [book.title, chapter?.title, 'Belate'].filter(Boolean).join(' · ');
+  }
   if (next.type === 'journal') return '文字与记录 · Belate';
   if (next.type === 'about') return '关于我 · Belate';
   if (next.type === 'photography') return '摄影集 · Belate';
@@ -186,14 +231,19 @@ function pageEffects(enter = true) {
   // 文集与影集同一套入场：文章行首见视口时逐条淡入上浮，只播一次。
   if (route.type === 'journal') cleanups.push(mountTileEntrance(main, reduced, '.article-row'));
   if (route.type === 'photography') cleanups.push(mountPhotoFilters(main, reduced));
-  if (route.type === 'about') cleanups.push(mountAbout($('.about-page'), reduced));
 }
 
 function renderRoute(next, { restore = false, source = null, initial = false, targetY, spatial = false, fromHeader = false, resetHome = false } = {}) {
   stopWheelScroll();
+  const restoringAbout = restore && next.type === 'about';
+  const aboutState = restoringAbout ? aboutHistory.get(historyId) ?? history.state?.aboutState : null;
   if (route && key(next) === currentKey) {
-    if (restore) window.scrollTo({ top: targetY ?? positions.get(currentKey) ?? 0, behavior: 'instant' });
-    else if (next.section) document.getElementById(next.section)?.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
+    if (next.type === 'about') aboutHistoryId = historyId;
+    if (restore) {
+      restoreAboutFolds(aboutState);
+      window.scrollTo({ top: targetY ?? positions.get(currentKey) ?? 0, behavior: 'instant' });
+      if (aboutState?.focus) $(aboutState.focus, main)?.focus({ preventScroll: true });
+    } else if (next.section) document.getElementById(next.section)?.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
     else if (next.focus) scrollToFocus(next.focus);
     else {
       if (resetHome) home?.showPhotography();
@@ -227,13 +277,18 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
   if (next.type === 'photography' && gallery) {
     main.replaceChildren(gallery);
     gallery.hidden = false;
-  } else main.innerHTML = renderView(next);
+  } else main.innerHTML = renderView(next, { returnToAbout: history.state?.returnToAbout });
+  if (next.type === 'about') {
+    aboutHistoryId = historyId;
+    restoreAboutFolds(aboutState);
+    cleanups.push(mountAbout($('.about-page'), reduced, { replayIntro: !restoringAbout || initial && !targetY }));
+  }
   if (next.type === 'home') $('.album-ending', main).innerHTML = footerContent;
   siteFooter.hidden = next.type === 'home';
   footerTypingSync();
   document.title = pageTitle(next);
   $$('.main-nav a').forEach(link => {
-    const active = next.type === 'home' || next.type === 'project' ? 'works' : next.type === 'article' ? 'journal' : next.type === 'photo' ? 'photography' : next.type.startsWith('idol') || next.type === 'vision' ? 'about' : next.type;
+    const active = next.type === 'home' || next.type === 'project' ? 'works' : ['article', 'novel'].includes(next.type) ? 'journal' : next.type === 'photo' ? 'photography' : next.type.startsWith('idol') || next.type === 'vision' ? 'about' : next.type;
     if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
@@ -251,9 +306,12 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
     if (generation === routeGeneration) window.scrollTo({ top: targetY ?? positions.get(currentKey) ?? 0, behavior: 'instant' });
   });
   if (next.section && (!restore || initial)) document.getElementById(next.section)?.scrollIntoView({ behavior: 'instant' });
-  if (!initial) main.focus({ preventScroll: true });
+  if (!initial) {
+    const focused = aboutState?.focus && $(aboutState.focus, main);
+    (focused || main).focus({ preventScroll: true });
+  }
   if (!initial && restoringJournal && history.state?.journalArticle) {
-    const entry = $(`.article-row[href="#/article/${CSS.escape(history.state.journalArticle)}"]:not([hidden])`, main);
+    const entry = $(`.article-row[data-entry-id="${CSS.escape(history.state.journalArticle)}"]:not([hidden])`, main);
     entry?.focus({ preventScroll: true });
   }
   if (restore && returnFocus && next.type === 'home') {
@@ -306,6 +364,7 @@ function changeRoute(next, options = {}) {
     navigationGeneration++;
     activeTransition?.skipTransition(); activeTransition = null;
     pendingRoute = null; delete document.documentElement.dataset.navigation;
+    clearMorphNames();
     return renderRoute(next, options);
   }
   if (pendingRoute === target && !options.fromHeader) return;
@@ -329,8 +388,14 @@ function changeRoute(next, options = {}) {
   Promise.all([visuals, document.fonts.ready]).then(() => {
     if (generation !== navigationGeneration) return;
     if ($('dialog[open]')) { pendingRoute = null; renderRoute(next, options); return; }
-    document.documentElement.dataset.navigation = options.restore ? 'back' : 'forward';
+    const aboutJourney = route?.type === 'about' && isAboutDetail(next) || next.type === 'about' && isAboutDetail(route);
+    document.documentElement.dataset.navigation = aboutJourney ? 'about' : options.restore ? 'back' : 'forward';
     clearMorphNames();
+    if (aboutJourney) {
+      // Separate snapshots keep both pages in their original viewport coordinates across a scroll change.
+      main.style.viewTransitionName = 'about-leaving';
+      morphElements.push(main);
+    }
     const morph = routeMorph(options.link, next);
     if (morph) {
       morph.source.style.viewTransitionName = morph.name;
@@ -340,6 +405,7 @@ function changeRoute(next, options = {}) {
       // Skipping an interrupted transition does not cancel its pending DOM update.
       if (generation !== navigationGeneration) return;
       renderRoute(next, { ...options, spatial: true });
+      if (aboutJourney) main.style.viewTransitionName = 'about-arriving';
       if (morph) {
         const destination = document.querySelector(morph.dest);
         if (destination) {
@@ -352,8 +418,8 @@ function changeRoute(next, options = {}) {
     activeTransition = transition;
     transition.ready.catch(() => {});
     transition.finished.catch(() => {}).then(() => {
-      clearMorphNames();
       if (generation !== navigationGeneration) return;
+      clearMorphNames();
       activeTransition = null; pendingRoute = null; delete document.documentElement.dataset.navigation;
     });
   });
@@ -403,7 +469,13 @@ function navigate(link) {
   const url = new URL(link.href, location.href);
   url.searchParams.delete('project');
   const next = readRoute(url.href);
-  if (route?.type === 'article' && next.type === 'journal' && link.matches('.back-link') && history.state?.returnToJournal) {
+  const isJournalEntry = route?.type === 'article' || (route?.type === 'novel' && !route.chapter);
+  if (isJournalEntry && next.type === 'journal' && link.matches('.back-link') && history.state?.returnToJournal) {
+    history.back();
+    return;
+  }
+  if (isAboutDetail(route) && next.type === 'about' &&
+      link.matches('.back-link, .idol-photos .photo-back') && history.state?.returnToAbout) {
     history.back();
     return;
   }
@@ -411,10 +483,19 @@ function navigate(link) {
   if (url.href !== location.href) {
     const fromJournal = route?.type === 'journal';
     const journalArticle = fromJournal && link.matches('.article-row') ? next.id : null;
+    const aboutState = rememberAbout(link);
     historyPositions.set(historyId, window.scrollY);
-    history.replaceState({ ...history.state, scrollY: window.scrollY, ...(fromJournal ? { journalArticle } : {}) }, '', location.href);
+    history.replaceState({
+      ...history.state, scrollY: window.scrollY,
+      ...(fromJournal ? { journalArticle } : {}),
+      ...(aboutState ? { aboutState } : {}),
+    }, '', location.href);
     historyId = ++nextHistoryId;
-    history.pushState({ belateEntry: historyId, scrollY: 0, ...(journalArticle ? { returnToJournal: true } : {}) }, '', url);
+    history.pushState({
+      belateEntry: historyId, scrollY: 0,
+      ...(journalArticle ? { returnToJournal: true } : {}),
+      ...(aboutState && isAboutDetail(next) ? { returnToAbout: true } : {}),
+    }, '', url);
   }
   const linkBox = link.getBoundingClientRect();
   const mainBox = main.getBoundingClientRect();
@@ -486,6 +567,7 @@ document.addEventListener('click', event => {
   navigate(link);
 });
 window.addEventListener('popstate', () => {
+  rememberAbout();
   historyPositions.set(historyId, window.scrollY);
   if (!history.state?.belateEntry) {
     historyId = ++nextHistoryId;
@@ -862,4 +944,4 @@ if (initialRoute.type === 'home' && initialRoute.section) {
   history.replaceState({ ...history.state, scrollY: 0 }, '', homeURL);
   delete initialRoute.section;
 }
-renderRoute(initialRoute, { initial: true, restore: initialRoute.type === 'journal', targetY: history.state?.scrollY });
+renderRoute(initialRoute, { initial: true, restore: initialRoute.type === 'journal' || initialRoute.type === 'about' && Boolean(history.state?.aboutState), targetY: history.state?.scrollY });

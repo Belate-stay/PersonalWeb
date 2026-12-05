@@ -138,7 +138,8 @@
 .article-toc>summary::-webkit-details-marker{display:none}.article-toc>summary>span{font-size:11px;color:#728676}
 .article-toc>summary::after{content:'＋';margin-left:auto;font-size:17px}.article-toc[open]>summary::after{content:'−'}
 .article-body>:first-child{margin-top:12px}
-.article-essay :is(.article-header,.reading-layout) { max-width: clamp(900px, 66vw, 1024px); }
+.article-essay :is(.article-header,.reading-layout),
+.novel-reader { max-width: clamp(900px, 66vw, 1024px); }
 .article-essay .article-header .back-link { margin-bottom: clamp(20px, 3vw, 36px); }
 .article-essay .article-header h1 { margin-bottom: 12px; line-height: 1.23; letter-spacing: -.018em; }
 .article-essay .article-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; line-height: 1.5; color: #4d665a; }
@@ -330,4 +331,152 @@
 
 @media (max-width: 520px) {
   .vision-products { grid-template-columns: 1fr; }
+}
+
+/* 小说沿用文集的阅读骨架，纸色与淡墨取自配图。 */
+.article-prose .article-body,
+.novel-page :is(h1, h2, .novel-chapters, .novel-prose) {
+  font-family: 'LXGW WenKai', KaiTi, STKaiti, serif;
+}
+.novel-page {
+  --novel-ink: #312c3b;
+  --novel-muted: #575263;
+  --novel-line: #d8d3dc;
+  --novel-accent: #695671;
+  color: var(--novel-ink);
+  padding-block: clamp(22px, 3.2vw, 46px) clamp(54px, 7vw, 104px);
+}
+.novel-page .back-link { margin: 0; }
+.novel-book { max-width: 950px; }
+.novel-book-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 228px);
+  align-items: center;
+  gap: clamp(18px, 5vw, 72px);
+  margin-top: 12px;
+  padding: clamp(20px, 3.4vw, 48px);
+  border-block: 1px solid var(--novel-line);
+  background: linear-gradient(109deg, #f4f6f2 25%, #eeebf2);
+}
+.novel-status {
+  margin: 0 0 10px;
+  font-size: 13px;
+  letter-spacing: .09em;
+  color: var(--novel-accent);
+}
+.novel-book-title h1 {
+  margin: 0 0 clamp(12px, 2vw, 28px);
+  font-size: clamp(43px, 6.5vw, 88px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: .055em;
+}
+.novel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--novel-muted);
+}
+.novel-tags li { white-space: nowrap; }
+.novel-cover {
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--novel-line);
+  background: #fbfaf8;
+  box-shadow: 6px 7px 0 #e4e0e9;
+}
+.novel-cover img, .novel-illustration img { display: block; width: 100%; height: auto; }
+.novel-contents { margin-top: clamp(28px, 4vw, 54px); }
+.novel-contents h2 {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 400;
+}
+.novel-chapters { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--novel-line); }
+.novel-chapters a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--novel-line);
+}
+.novel-chapters a:is(:hover, :focus-visible) { color: var(--novel-accent); }
+.novel-chapters a:focus-visible { outline-offset: 3px; }
+.novel-chapters h3 { margin: 0 0 6px; font-size: 22px; line-height: 1.35; font-weight: 400; }
+.novel-chapters p { margin: 0; color: var(--novel-muted); font-size: 15px; line-height: 1.7; }
+.novel-chapters a > span { font-family: Manrope, sans-serif; }
+.novel-reader-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(8px, 1.5vw, 22px);
+  padding-bottom: clamp(12px, 2vw, 22px);
+  border-bottom: 1px solid var(--novel-line);
+}
+.novel-reader-heading h1 {
+  margin: 0;
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .07em;
+}
+.novel-prose {
+  margin-top: clamp(24px, 3vw, 42px);
+  line-height: 1.95;
+  letter-spacing: .028em;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+.article-essay .article-body,
+.novel-prose { font-size: clamp(17.5px, 1.4vw, 20px); }
+.article-essay.large-type .article-body,
+.novel-reader.large-type .novel-prose { font-size: clamp(20px, 1.65vw, 23px); }
+.novel-prose p { margin: 0; white-space: pre-wrap; }
+.novel-prose .novel-blank { min-height: 1lh; }
+.novel-divider {
+  margin: .85em 0;
+  border: 0;
+  border-top: 1px solid var(--novel-line);
+}
+.novel-illustration { width: min(92%, 420px); margin: .65em auto; }
+.novel-illustration img { background: #ece8ef; }
+.novel-reader-footer {
+  margin-top: clamp(20px, 3vw, 34px);
+  padding-top: 10px;
+  border-top: 1px solid var(--novel-line);
+}
+.novel-illustration-note {
+  margin: 0;
+  color: var(--novel-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: end;
+}
+@media (max-width: 600px) {
+  .novel-book-head { grid-template-columns: minmax(0, 1fr) minmax(0, 31%); gap: 12px; padding: 16px 13px; }
+  .novel-book-title h1 { font-size: clamp(31px, 9vw, 49px); letter-spacing: .045em; }
+  .novel-tags { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 10px; font-size: 13px; }
+  .novel-cover { padding: 3px; box-shadow: 4px 5px 0 #e4e0e9; }
+}
+@media (max-width: 450px) {
+  .journal-page .filters {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    column-gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .journal-page .filters button { flex: none; white-space: nowrap; }
+  .journal-page .filters button:focus-visible { outline-offset: -2px; }
+}
+
+@media print {
+  .novel-divider { break-after: page; }
 }

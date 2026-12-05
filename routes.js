@@ -1,4 +1,5 @@
 import { articles } from './articles.js';
+import { novels } from './novels.js';
 import { photos } from './photos.js';
 const projects = new Set(['freechat', 'codex-continue', 'wzti']);
 const articleIds = new Set(articles.map(article => article.id));
@@ -13,6 +14,12 @@ export function readRoute(href) {
   const focus = new URLSearchParams(query).get('focus') || undefined;
   if (parts[0] === 'project' && projects.has(parts[1])) return { type: 'project', id: parts[1] };
   if (parts[0] === 'article' && articleIds.has(parts[1])) return { type: 'article', id: parts[1] };
+  if (parts[0] === 'novel') {
+    const book = novels.find(item => item.id === parts[1]);
+    if (!book) return { type: 'journal' };
+    const chapter = parts.length === 3 && book.chapters.find(item => item.id === parts[2]);
+    return { type: 'novel', id: book.id, ...(chapter ? { chapter: chapter.id } : {}) };
+  }
   if (parts[0] === 'photography') {
     try {
       const title = decodeURIComponent(parts[1] || '');

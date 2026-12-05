@@ -255,7 +255,7 @@ export function visionView(id) {
     <header class="article-header wrap vision-header">
       <a href="#/about" class="back-link">← 回到关于</a>
       <div class="vision-hero">
-        <a class="vision-emblem" href="${company.official}" target="_blank" rel="noopener noreferrer" aria-label="${escape(company.officialLabel)}"><img src="${asset(company.logo)}" alt="${escape(company.name)} 标志" width="120" height="120" decoding="async"></a>
+        <a class="vision-emblem" href="${company.official}" target="_blank" rel="noopener noreferrer" aria-label="${escape(company.officialLabel)}"><img data-about-mark="${escape(id)}" src="${asset(company.logo)}" alt="${escape(company.name)} 标志" width="120" height="120" decoding="async"></a>
         <div>
           <p class="article-meta">${escape(company.kicker)}</p>
           ${id === 'xiaomi' ? `<h1 class="vision-wordmark"><img src="${asset('xiaomi-wordmark.svg')}" alt="Xiaomi" width="280" height="47" decoding="async"></h1>` : `<h1 class="vision-wordmark vision-wordmark--google"><img src="${asset('google-wordmark.svg')}" alt="Google" width="74" height="24" decoding="async"></h1>`}
