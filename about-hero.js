@@ -6,8 +6,8 @@ const smooth = value => {
 };
 
 const pigments = [
-  [70, 97, 224], [106, 74, 195], [176, 62, 144], [228, 52, 80],
-  [243, 110, 45], [242, 169, 23], [243, 196, 23],
+  [56, 88, 232], [102, 64, 210], [184, 48, 148], [236, 44, 78],
+  [248, 102, 34], [246, 164, 14], [245, 196, 16],
 ];
 const palette = pigments.flatMap((color, index) => {
   const next = pigments[index + 1] ?? color;
@@ -42,7 +42,7 @@ function noise(x, y, z) {
 
 function makeParticles(width, height) {
   const random = randomFrom(0x3a9815b7);
-  const spacing = Math.max(18, Math.sqrt(width * height / (width < 620 ? 650 : 720)));
+  const spacing = Math.max(15, Math.sqrt(width * height / (width < 620 ? 820 : 980)));
   const points = [];
   for (let row = 0; row * spacing < height; row++) {
     for (let col = 0; col * spacing < width; col++) {
@@ -76,25 +76,35 @@ export function mountAboutHero(page, reduced, signal) {
     const next = reduced.matches || height === 0 ? 0 : clamp((window.scrollY - anchor) / height);
     if (next === progress) return;
     progress = next;
+    paintPending = true;
 
     const travel = smooth(progress);
-    const framed = 1 - smooth((progress - .15) / .69);
+    const expand = smooth(progress / .86);
+    const framed = 1 - smooth((progress - .10) / .74);
     page.style.setProperty('--about-scroll', travel);
-    page.style.setProperty('--about-cue-alpha', 1 - smooth((progress - .025) / .195));
+    page.style.setProperty('--about-expand', expand);
+    page.style.setProperty('--about-cue-alpha', 1 - smooth((progress - .02) / .16));
+    page.style.setProperty('--about-cue-shift', `${Math.min(height * .06, 44) * smooth(progress / .22)}px`);
     cue.inert = progress >= .22;
     copy.toggleAttribute('data-scrolled', cue.inert);
-    const titleShift = height * travel * .26;
-    const particleShift = Math.min(height * .19, 152) * travel;
+    const titleShift = height * travel * .32;
+    const headingOffset = -height * travel * .075;
+    const leadOffset = height * travel * .055;
+    const particleShift = Math.min(height * .34, 280) * travel;
     copyShift = titleShift - particleShift;
     page.style.setProperty('--about-title-shift', titleShift + 'px');
-    page.style.setProperty('--about-title-alpha', 1 - smooth((progress - .25) / .54));
+    page.style.setProperty('--about-title-alpha', 1 - smooth((progress - .18) / .50));
+    page.style.setProperty('--about-title-blur', `${(smooth((progress - .20) / .52) * 3.5).toFixed(2)}px`);
+    page.style.setProperty('--about-heading-offset', headingOffset + 'px');
+    page.style.setProperty('--about-lead-offset', leadOffset + 'px');
+    page.style.setProperty('--about-lead-alpha', 1 - smooth((progress - .10) / .44));
     page.style.setProperty('--about-particle-shift', particleShift + 'px');
-    page.style.setProperty('--about-particle-alpha', 1 - smooth((progress - .08) / .72) * .77);
+    page.style.setProperty('--about-particle-alpha', 1 - smooth((progress - .04) / .68));
     page.style.setProperty('--about-photo-clip', framed > 0
-      ? 'inset(0 ' + framed * readingGutter + 'px 0 round ' + framed * Math.min(readingGutter * .57, 24) + 'px)'
+      ? 'inset(0 ' + framed * readingGutter + 'px 0 round ' + framed * Math.min(readingGutter * .57, 26) + 'px)'
       : 'none');
     page.style.setProperty('--about-photo-transform', framed > 0
-      ? 'translateY(' + -framed * 2.3 + '%) scale(' + (1 + framed * .10) + ')'
+      ? 'translateY(' + (-framed * 7.5).toFixed(3) + '%) scale(' + (1 + framed * .15).toFixed(4) + ')'
       : 'none');
   }
 
@@ -107,11 +117,12 @@ export function mountAboutHero(page, reduced, signal) {
     const span = Math.min(width * (width < 620 ? .455 : .333), height * .655, 590);
     const slow = time * 1.01 + .48;
     const quick = time * 2.88 - .62;
-    const radius = span * (.916 + .172 * Math.sin(slow) + .101 * Math.cos(quick));
+    const scrollExpand = still ? 0 : smooth(Math.max(0, progress) / .86);
+    const radius = span * (.92 + .20 * Math.sin(slow) + .118 * Math.cos(quick)) * (1 + scrollExpand * 1.15);
     const aspect = (width < 620 ? 1.085 : .98) + .051 * Math.sin(time * .67 + .47);
     const slant = .048 * Math.sin(time * .58 + .87);
     const follow = still ? 1 : 1 - Math.exp(-dt * (pointer ? 3.85 : 2.3));
-    const homeX = width * .51, homeY = height * .51;
+    const homeX = width * .51, homeY = height * .46;
     const driftX = span * (.316 * Math.sin(time * .86 + .28) + .31 * noise(time * .71 + 17.2, 53.4, 9.6));
     const driftY = span * (.18 * Math.sin(time * .91 - .93) + .27 * noise(time * .63 + 46.6, 7.1, 16.2));
     x = mix(x, mix(homeX, pointer?.x ?? homeX, .72) + driftX, follow);
@@ -137,29 +148,31 @@ export function mountAboutHero(page, reduced, signal) {
       const eddy = noise(u * 2.4 + 53.2, v * 2.4 + 36.5, time * 1.05 + 17.8);
       const gust = Math.sin(time * 2.39 - wind * 2.20 + .56);
       const wave = Math.sin(time * 2.74 + dy / span * 3.28 - dx / span * 1.11 + .35 * gust);
-      const push = span * rim * (.102 * Math.sin(slow - wind * .43) + .050 * gust + .039 * eddy);
+      const scrollPush = span * scrollExpand * .22 * (.35 + .65 * rim);
+      const push = span * rim * (.122 * Math.sin(slow - wind * .43) + .062 * gust + .046 * eddy) + scrollPush;
       const travel = span * (.041 + rim * .043);
-      const px = pointX + dx * push / distance + flowX * travel + wave * rim * span * .019;
-      const py = pointY + dy * push / distance + flowY * travel + wave * rim * span * .035;
+      const px = pointX + dx * push / distance + flowX * travel + wave * rim * span * .024;
+      const py = pointY + dy * push / distance + flowY * travel + wave * rim * span * .042;
       const radial = Math.hypot(px - centerX - slant * (py - centerY), (py - centerY) / aspect) / contour;
 
       // A broad shoulder of fine points surrounds the brighter crest.
       const skirt = smooth((radial - .18) / .80) * (1 - smooth((radial - .99) / .45));
       const crest = smooth((radial - .61) / .37) * (1 - smooth((radial - 1.01) / .28));
-      const profile = .51 * skirt ** 1.38 + .52 * crest ** 1.5;
-      const target = clamp(profile * (.88 + .14 * eddy + .085 * wave + .065 * Math.sin(point.phase + time * .83)));
+      const profile = .56 * skirt ** 1.28 + .64 * crest ** 1.35;
+      const target = clamp(profile * (.96 + .16 * eddy + .095 * wave + .075 * Math.sin(point.phase + time * .83)));
       const energy = point.energy = mix(point.energy ?? target, target, softness);
       const centerFade = .31 + .69 * smooth(radial / .28);
 
       const tint = warmth + .53 * noise(u * .49 + 23, v * .49 + 4, time * .80)
         + .18 * noise(u * 1.17 + 5.4, v * 1.17 + 14.3, time * .72 + 7.7);
-      const minor = (.33 + energy * 2.12) * point.size * size;
-      const major = minor * (1 + energy * (.39 + .31 * Math.abs(wave)));
+      let minor = (.46 + energy * 2.68) * point.size * size;
+      minor *= 1 + scrollExpand * .26;
+      const major = minor * (1 + energy * (.48 + .38 * Math.abs(wave)));
       const tilt = Math.atan2(py - centerY, px - centerX) + .44 * eddy + .37 * gust;
       ctx.fillStyle = palette[Math.round(clamp(tint) * (palette.length - 1))];
       const behindCopy = Math.hypot((px - width * .5) / copyWidth, (py - copyCenter - copyShift) / copyHeight);
-      const copyFade = mix(.46, 1, smooth((behindCopy - .41) / .78));
-      ctx.globalAlpha = clamp(.15 + energy * 1.12) * copyFade * centerFade;
+      const copyFade = mix(.38, 1, smooth((behindCopy - .41) / .78));
+      ctx.globalAlpha = clamp(.20 + energy * 1.22) * copyFade * centerFade;
       ctx.beginPath();
       ctx.ellipse(px, py, major, minor, tilt, 0, turn);
       ctx.fill();
@@ -216,7 +229,7 @@ export function mountAboutHero(page, reduced, signal) {
         } else {
           points = makeParticles(nextWidth, nextHeight);
           x = nextWidth * .51;
-          y = nextHeight * .51;
+          y = nextHeight * .46;
         }
         if (pointer) pointer = { x: cursor.x - rect.left, y: cursor.y - rect.top };
         canvas.width = Math.round(nextWidth * scale);

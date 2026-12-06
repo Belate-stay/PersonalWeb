@@ -14,6 +14,7 @@ export const photoDetailHref = photo => `#/photography/${encodeURIComponent(phot
 const size = photo => `${(photo.bytes / 1e6).toFixed(2)} MB`;
 const place = value => value.split(/\s*·\s*/).map(escape).join(' <span class="photo-place-dot" aria-hidden="true">·</span> ');
 
+export function photoStory(title) { return stories.get(title) || ''; }
 // 照片故事按标题对应；没有文案的照片保持为空（详情页留白）。文案保留原始换行。
 const stories = new Map([
   ['昏夕（1）', `日落昏黄皆秋色，到点该走了。
@@ -66,6 +67,7 @@ const groups = [
   { id: 'portrait', label: '竖幅', matches: ratio => ratio < 1 },
 ].map(group => ({ ...group, items: photos.filter(photo => group.matches(photo.width / photo.height)) }))
   .filter(group => group.items.length);
+const orderedPhotos = groups.flatMap(group => group.items);
 
 // 第二根浏览轴：地点 / 机型 / 年份。取值与计数直接从照片元数据算，筛选只隐藏瓦片，不重排 DOM。
 const photoFacets = [
@@ -392,9 +394,18 @@ export function photoView(title) {
         <div${kind === 'time' ? ' class="photo-metadata-time"' : ''}><dt>${label}</dt><dd>${kind === 'place' ? place(value) : escape(value)}</dd></div>`
       ).join('')}</dl>`).join('')}
     </section>`;
+  const index = Math.max(0, orderedPhotos.indexOf(photo));
+  const prevPhoto = orderedPhotos[(index - 1 + orderedPhotos.length) % orderedPhotos.length];
+  const nextPhoto = orderedPhotos[(index + 1) % orderedPhotos.length];
   const actions = `<div class="photo-detail-actions"><button type="button" data-photo-zoom data-original-src="${original(photo)}">放大查看</button>${originalLink(photo)}</div>`;
   return `<article class="photography-page photo-detail photo-detail--${shape} wrap">
-    <div class="photo-detail-top"><a href="#/photography" class="photo-back">← 返回摄影集</a></div>
+    <div class="photo-detail-top"><a href="#/photography" class="photo-back">← 返回摄影集</a>
+      <nav class="photo-detail-nav" aria-label="切换前后照片">
+        <a href="${photoDetailHref(prevPhoto)}" class="photo-step" data-photo-step="-1" aria-label="上一张：${escape(prevPhoto.title)}">← 上一张</a>
+        <span class="photo-step-index" aria-hidden="true">${index + 1} / ${orderedPhotos.length}</span>
+        <a href="${photoDetailHref(nextPhoto)}" class="photo-step" data-photo-step="1" aria-label="下一张：${escape(nextPhoto.title)}">下一张 →</a>
+      </nav>
+    </div>
     <figure class="photo-original photo-original--${shape}" style="--photo-ratio:${photo.width / photo.height}">
       <button class="photo-original-button" type="button" data-photo-zoom data-original-src="${original(photo)}" aria-label="放大查看 ${escape(title)}">
         <span class="photo-original-frame" style="--photo-ratio:${photo.width / photo.height}; --photo-width:${photo.width}px; background-image:url(&quot;${preview(photo)}&quot;)">${photoImage(photo, 'eager', preview(photo))}</span>
@@ -416,6 +427,40 @@ export function photoView(title) {
       <div class="photo-viewer-footer"><div class="photo-viewer-scale"><output aria-label="当前缩放比例"></output><input class="photo-zoom-slider" type="range" min="10" max="400" step="any" aria-label="缩放比例"></div>${originalLink(photo)}</div>
     </dialog>
   </article>`;
+}
+
+export function mountPhotoDetailNav(root, currentTitle, onStep) {
+  const index = orderedPhotos.findIndex(item => item.title === currentTitle);
+  if (index < 0 || orderedPhotos.length < 2) return () => {};
+  const prevPhoto = orderedPhotos[(index - 1 + orderedPhotos.length) % orderedPhotos.length];
+  const nextPhoto = orderedPhotos[(index + 1) % orderedPhotos.length];
+  for (const neighbor of [prevPhoto, nextPhoto]) {
+    const img = new Image();
+    img.src = preview(neighbor);
+  }
+  const controller = new AbortController();
+  const { signal } = controller;
+  const step = dir => onStep(dir, (dir < 0 ? prevPhoto : nextPhoto).title);
+  window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
+  }, { signal });
+  const stage = root.querySelector('.photo-original');
+  let touchStart = null;
+  stage?.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || document.querySelector('dialog[open]')) { touchStart = null; return; }
+    touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }, { passive: true, signal });
+  stage?.addEventListener('touchend', event => {
+    if (!touchStart || event.changedTouches.length !== 1 || document.querySelector('dialog[open]')) return;
+    const dx = event.changedTouches[0].clientX - touchStart.x;
+    const dy = event.changedTouches[0].clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+  }, { passive: true, signal });
+  return () => controller.abort();
 }
 
 // 瓦片入场：下滑首次进入视野淡入（轻微上移+逐张微错峰），上滑/反复经过不重播——每张只播一次，无出场。
@@ -442,35 +487,94 @@ export function mountTileEntrance(root, reduced, selector = '.photo-tile') {
 
 // 摄影集的第二浏览轴：地点 / 机型 / 年份。三个维度各选一个取交集，只隐藏瓦片与空画幅组，
 // 画幅导航里对应的项同步收起，状态行播报剩余张数。
-export function mountPhotoFilters(root, reduced) {
+export function readPhotoFilterState(root) {
+  const panel = root?.querySelector('.photo-filters');
+  if (!panel) return null;
+  const state = { place: null, device: null, year: null, open: panel.dataset.open === 'true' };
+  for (const chip of panel.querySelectorAll('.photo-chip')) {
+    if (chip.getAttribute('aria-pressed') === 'true') state[chip.dataset.photoFacet] = chip.dataset.value;
+  }
+  return state;
+}
+
+function syncFilterPanelState(panel, toggle, clip, open) {
+  panel.dataset.open = String(open);
+  toggle?.setAttribute('aria-expanded', String(open));
+  toggle?.setAttribute('aria-label', open ? '收起筛选' : '展开筛选');
+  toggle?.setAttribute('title', open ? '收起筛选' : '展开筛选');
+  if (clip) clip.inert = !open;
+}
+
+function syncFilteredTiles(root, panel, active) {
+  const tiles = [...root.querySelectorAll('.photo-tile')];
+  const groupSections = [...root.querySelectorAll('.photo-group')];
+  const formatLinks = [...root.querySelectorAll('.photo-format-nav a')];
+  const clear = panel.querySelector('[data-photo-clear]');
+  const count = panel.querySelector('.photo-filter-count');
+  const status = panel.querySelector('.photo-filter-status');
+  const shown = [];
+  for (const tile of tiles) {
+    const visible = (!active.place || tile.dataset.place === active.place)
+      && (!active.device || tile.dataset.device === active.device)
+      && (!active.year || tile.dataset.year === active.year);
+    tile.hidden = !visible;
+    if (visible) shown.push(tile);
+  }
+  let firstOpen = true;
+  for (const section of groupSections) {
+    const open = shown.some(tile => tile.closest('.photo-group') === section);
+    section.hidden = !open;
+    section.classList.toggle('is-first', open && firstOpen);
+    if (open) firstOpen = false;
+    const link = formatLinks.find(link => link.dataset.section === section.id);
+    if (link) link.hidden = !open;
+  }
+  const filtering = Boolean(active.place || active.device || active.year);
+  clear.hidden = !filtering;
+  // 总数已经在页头「摄影集」右侧显示，筛选区只报当前显示多少幅。
+  status.hidden = !filtering;
+  count.textContent = filtering
+    ? (shown.length ? `显示 ${shown.length} 幅` : '没有符合筛选的照片')
+    : '';
+  return shown;
+}
+
+export function restorePhotoFilters(root, state) {
+  const panel = root?.querySelector('.photo-filters');
+  if (!panel || !state) return;
+  const clip = panel.querySelector('.photo-filters-clip');
+  const body = panel.querySelector('.photo-filters-body');
+  const toggle = root.querySelector('[data-photo-filter-toggle]');
+  const active = {
+    place: state.place ?? null,
+    device: state.device ?? null,
+    year: state.year ?? null,
+  };
+  for (const chip of panel.querySelectorAll('.photo-chip')) {
+    chip.setAttribute('aria-pressed', String(active[chip.dataset.photoFacet] === chip.dataset.value));
+  }
+  if (clip) clip.style.height = '';
+  if (body) body.style.opacity = '';
+  syncFilterPanelState(panel, toggle, clip, Boolean(state.open));
+  syncFilteredTiles(root, panel, active);
+}
+
+export function mountPhotoFilters(root, reduced, { onChange } = {}) {
   const panel = root.querySelector('.photo-filters');
   if (!panel) return () => {};
   const clip = panel.querySelector('.photo-filters-clip');
   const body = panel.querySelector('.photo-filters-body');
   const toggle = root.querySelector('[data-photo-filter-toggle]');
   const chips = [...panel.querySelectorAll('.photo-chip')];
-  const clear = panel.querySelector('[data-photo-clear]');
-  const count = panel.querySelector('.photo-filter-count');
-  const status = panel.querySelector('.photo-filter-status');
-  const tiles = [...root.querySelectorAll('.photo-tile')];
-  const groupSections = [...root.querySelectorAll('.photo-group')];
-  const formatLinks = [...root.querySelectorAll('.photo-format-nav a')];
   // 影集 DOM 在「照片详情 → 返回」间会被保留复用，重新挂载时从 chip 状态恢复筛选，避免状态与列表打架。
-  const active = { place: null, device: null, year: null };
-  for (const chip of chips) {
-    if (chip.getAttribute('aria-pressed') === 'true') active[chip.dataset.photoFacet] = chip.dataset.value;
-  }
+  const active = readPhotoFilterState(root) ?? { place: null, device: null, year: null, open: false };
   let animations = [];
   let heightAnimation = null;
   // 筛选面板默认折叠：小尖头展开/收起，高度过渡先快后慢；收起后内容不可聚焦。
   function setOpen(next, animateNow) {
     // 先量当前高度再改 data-open，否则 CSS 已切到目标态，动画起止点会一样。
     const from = clip ? clip.getBoundingClientRect().height : 0;
-    panel.dataset.open = String(next);
-    toggle?.setAttribute('aria-expanded', String(next));
-    toggle?.setAttribute('aria-label', next ? '收起筛选' : '展开筛选');
-    toggle?.setAttribute('title', next ? '收起筛选' : '展开筛选');
-    if (clip) clip.inert = !next;
+    syncFilterPanelState(panel, toggle, clip, next);
     if (!clip || !body) return;
     heightAnimation?.stop();
     heightAnimation = null;
@@ -490,38 +594,17 @@ export function mountPhotoFilters(root, reduced) {
       body.style.opacity = '';
     }
     document.dispatchEvent(new Event('belate:layout'));
+    if (animateNow) onChange?.(readPhotoFilterState(root));
   }
   function apply(animateNow) {
-    const shown = [];
-    for (const tile of tiles) {
-      const visible = (!active.place || tile.dataset.place === active.place)
-        && (!active.device || tile.dataset.device === active.device)
-        && (!active.year || tile.dataset.year === active.year);
-      tile.hidden = !visible;
-      if (visible) shown.push(tile);
-    }
-    let firstOpen = true;
-    for (const section of groupSections) {
-      const open = shown.some(tile => tile.closest('.photo-group') === section);
-      section.hidden = !open;
-      section.classList.toggle('is-first', open && firstOpen);
-      if (open) firstOpen = false;
-      const link = formatLinks.find(link => link.dataset.section === section.id);
-      if (link) link.hidden = !open;
-    }
-    const filtering = Boolean(active.place || active.device || active.year);
-    clear.hidden = !filtering;
-    // 总数已经在页头「摄影集」右侧显示，筛选区只报当前显示多少幅。
-    status.hidden = !filtering;
-    count.textContent = filtering
-      ? (shown.length ? `显示 ${shown.length} 幅` : '没有符合筛选的照片')
-      : '';
+    const shown = syncFilteredTiles(root, panel, active);
     if (animateNow) document.dispatchEvent(new Event('belate:layout'));
     animations.forEach(animation => animation.stop());
     animations = [];
     if (animateNow && !reduced.matches && shown.length) {
       animations.push(animate(shown, { opacity: [0, 1], y: [10, 0] }, { duration: .4, delay: stagger(.015), ease: [.16, 1, .3, 1] }));
     }
+    if (animateNow) onChange?.(readPhotoFilterState(root));
   }
   function onClick(event) {
     const chip = event.target.closest('.photo-chip');

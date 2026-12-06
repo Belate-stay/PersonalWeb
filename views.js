@@ -121,7 +121,7 @@ function novelChapterView(book, chapter) {
     if (marker === '[分割线]') return '<hr class="novel-divider">';
     const image = chapter.illustrations?.[marker];
     if (image?.file) {
-      return `<figure class="novel-illustration"><img src="${asset(image.file)}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" loading="lazy" decoding="async"></figure>`;
+      return `<figure class="novel-illustration"><button type="button" class="article-image novel-illustration-btn" data-image="${asset(image.file)}" data-caption="${escape(image.alt)}" aria-label="放大查看：${escape(image.alt)}"><img src="${asset(image.file)}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" loading="lazy" decoding="async"><span aria-hidden="true">放大查看 ↗</span></button></figure>`;
     }
     return `<p${!marker ? ' class="novel-blank" aria-hidden="true"' : ''}>${escape(text)}</p>`;
   }).join('');
@@ -195,7 +195,7 @@ function socialSection() {
   const qr = asset('belate-wechat.png');
   return `<h2 class="wrap about-social-title" id="social-title">社交</h2>
     <div class="about-social-zone wrap" id="social">
-    <section class="about-social" aria-labelledby="social-title">
+    <section class="about-social frosted-glass" aria-labelledby="social-title">
       <div><p>FreeChat/Codex-Continue/WZTI 用户？<br>摄影爱好者？<br>Vibe Coding工程师？<br>程序员大佬？<br>村村月芽？<br>王者/端瓦玩家？<br>或者是纯交友？<br>都欢迎加我的微信！</p></div>
       <figure>
         <button class="about-qr" type="button" aria-label="放大微信二维码" aria-haspopup="dialog" aria-expanded="false" aria-controls="image-dialog" data-image="${qr}" data-caption="微信扫一扫" data-qr-preview>
@@ -214,6 +214,7 @@ const aboutAgents = [
   ['deepseek-harness', 'DeepSeek Harness', 'https://www.deepseek.com/harness/'],
   ['pi', 'Pi', 'https://pi.dev/'],
   ['mimo-desktop', 'MiMo Desktop', 'https://mimo.xiaomimimo.com/desktop/'],
+  ['antigravity', 'Google Antigravity', 'https://antigravity.google/'],
 ];
 
 function agentsSection() {

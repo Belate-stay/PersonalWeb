@@ -50,6 +50,7 @@ export const sourceGroups = [
       { name: 'Claude Code', url: 'https://claude.com/product/claude-code' },
       { name: 'Codex', url: 'https://openai.com/codex/' },
       { name: 'DeepSeek Harness', url: 'https://www.deepseek.com/harness/' },
+      { name: 'Google Antigravity', url: 'https://antigravity.google/' },
       { name: 'Gemini', url: 'https://gemini.google.com/' },
       { name: 'Grok', url: 'https://grok.com/' },
       { name: 'GitHub Copilot', url: 'https://github.com/features/copilot' },

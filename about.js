@@ -30,12 +30,12 @@ function mountAgentStrip(agents, reduced, signal) {
     // Keep the focused original in view, even when its repeat is visible at the seam.
     positionTrack(offset - cycle);
   }
-  function measure() {
-    cycle = before.getBoundingClientRect().width;
+  function measure(entry) {
+    cycle = entry?.borderBoxSize?.[0]?.inlineSize || before.offsetWidth || before.getBoundingClientRect().width;
     if (held) showFocused(document.activeElement);
     else paint();
   }
-  const resize = new ResizeObserver(measure);
+  const resize = new ResizeObserver(entries => measure(entries[0]));
   resize.observe(before);
   measure();
   window.addEventListener('scroll', () => {
@@ -191,8 +191,42 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
   const agents = root.querySelector('.about-agents');
   const stopTyping = replayIntro ? mountIntroTyping(root, reduced, signal) : null;
   const stopStrip = mountAgentStrip(agents, reduced, signal);
-  const card = root.querySelector('.about-social');
+  const zone = root.querySelector('.about-social-zone');
+  const card = zone.querySelector('.about-social');
+  const qr = card.querySelector('.about-qr');
   const hint = root.querySelector('.social-hint');
+
+  // 社交卡悬浮压感倾斜：指针在表面内移动 → 卡片跟着转出微角度 + 高光跟随（仅社交卡保留此反馈）。
+  function mountTilt(surface, target, blocked = () => false) {
+    let tiltFrame;
+    const settle = () => {
+      cancelAnimationFrame(tiltFrame);
+      for (const name of ['--social-rotate-x', '--social-rotate-y', '--social-light-x', '--social-light-y']) {
+        target.style.removeProperty(name);
+      }
+    };
+    surface.addEventListener('pointermove', event => {
+      if (reduced.matches || event.pointerType !== 'mouse') return;
+      cancelAnimationFrame(tiltFrame);
+      tiltFrame = requestAnimationFrame(() => {
+        if (blocked()) return;
+        const box = surface.getBoundingClientRect();
+        const x = Math.max(-1, Math.min(1, 2 * (event.clientX - box.left) / box.width - 1));
+        const y = Math.max(-1, Math.min(1, 2 * (event.clientY - box.top) / box.height - 1));
+        target.style.setProperty('--social-rotate-x', `${y * -5.5}deg`);
+        target.style.setProperty('--social-rotate-y', `${x * 5}deg`);
+        target.style.setProperty('--social-light-x', `${50 + x * 43}%`);
+        target.style.setProperty('--social-light-y', `${40 + y * 35}%`);
+      });
+    }, { passive: true, signal });
+    surface.addEventListener('pointerleave', () => { if (!blocked()) settle(); }, { signal });
+    return settle;
+  }
+  const settleCard = mountTilt(zone, card, () => qr.getAttribute('aria-expanded') === 'true');
+  document.getElementById('image-dialog')?.addEventListener('close', () => {
+    if (!zone.matches(':hover')) settleCard();
+  }, { signal });
+  reduced.addEventListener('change', settleCard, { signal });
 
   // 社交卡彩蛋：点击在指针处冒一个随机“属性+1”，连点 20 次挂出“好运+999”，
   // 同点放一小簇烟花并让全页卡片震一下。烟花画在 360px 的局部画布上，不铺全屏。
@@ -218,7 +252,7 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
     const duration = jackpot ? 2600 : 920;
     // 位移与透明度分开走：位移吃缓出曲线，透明度走线性，免得整段缓动把“完全可见”的区间压到开头几十毫秒。
     const fade = span.animate(
-      [{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .72 }, { opacity: 0 }],
+      [{ opacity: .06 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .72 }, { opacity: 0 }],
       { duration, easing: 'linear' },
     );
     const done = [fade.finished];
@@ -480,6 +514,7 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
   window.addEventListener('resize', () => refreshFolds.forEach(refresh => refresh()), { passive: true, signal });
 
   return () => {
+    settleCard();
     listeners.abort();
     stopStrip();
     stopTyping?.();

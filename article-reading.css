@@ -447,6 +447,7 @@
 }
 .novel-illustration { width: min(92%, 420px); margin: .65em auto; }
 .novel-illustration img { background: #ece8ef; }
+.novel-illustration-btn { margin: 0; padding: 8px; background: #ece8ef; }
 .novel-reader-footer {
   margin-top: clamp(20px, 3vw, 34px);
   padding-top: 10px;

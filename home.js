@@ -1,4 +1,7 @@
 import { asset, projects, articles, projectLogo } from './content.js';
+import { articleBodies } from './article-bodies.js';
+import { personalArticleBodies } from './personal-articles.js';
+import { novels, novelEntries } from './novels.js';
 import { animate, stagger, scroll, motionValue } from './vendor/motion.js';
 import { mountWaterStage, preloadImages } from './water-stage.js';
 import { icon } from './icons.js';
@@ -74,8 +77,52 @@ function studioCopyScene(id) {
   return `<div class="studio-copy-scene" data-copy-scene="${id}" aria-hidden="${Boolean(project)}"${project ? ' inert' : ''}><h2>${title}</h2><p class="studio-description">${description}</p>${project ? swipeButton(href, action, 'hero-entry') : ''}</div>`;
 }
 
+function novelExcerpt(id) {
+  const book = novels.find(item => item.id === id);
+  const chapter = book?.chapters?.[0];
+  if (!chapter) return '';
+  const lines = chapter.paragraphs.filter(text => text.trim() && text !== '[分割线]' && !chapter.illustrations?.[text]);
+  const excerpt = lines.slice(0, 3).join(' ');
+  return excerpt.length > 76 ? `${excerpt.slice(0, 76)}…` : excerpt;
+}
+const normalizeNoteText = text => String(text || '').normalize('NFKC').toLowerCase().replaceAll('-', ' ');
+const stripNoteHtml = html => String(html || '')
+  .replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/gi, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const homeNovels = novelEntries.map(entry => {
+  const book = novels.find(item => item.id === entry.id);
+  const fullChapters = book ? book.chapters.map(ch => ch.paragraphs.filter(text => text.trim() && text !== '[分割线]' && !ch.illustrations?.[text]).join(' ')).join(' ') : '';
+  return {
+    ...entry,
+    excerpt: novelExcerpt(entry.id),
+    actionLabel: '进入目录',
+    searchMeta: `${book?.status ?? ''} ${book?.tags?.join(' ') ?? ''} ${fullChapters}`.trim(),
+  };
+});
+const homeEntries = [...articles, ...homeNovels].sort((a, b) => b.date.localeCompare(a.date));
+const noteSearchIndex = new Map(homeEntries.map(entry => {
+  const body = entry.searchMeta ?? (() => {
+    const record = articleBodies[entry.id] ?? personalArticleBodies[entry.id];
+    return [stripNoteHtml(record?.html), ...(record?.sections || []).map(s => s.title)].filter(Boolean).join(' ');
+  })();
+  const text = normalizeNoteText(`${entry.title} ${entry.summary} ${entry.category} ${entry.date} ${body}`);
+  return [entry.id, { text, compact: text.replace(/\s+/g, '') }];
+}));
+const noteCategories = ['全部', ...new Set(articles.map(a => a.category))];
+noteCategories.splice(noteCategories.indexOf('散文') + 1, 0, '小说');
+
 function noteRows() {
-  return articles.map(a => `<details class="home-note" data-note-category="${a.category}" data-note-search="${escape(`${a.title} ${a.summary} ${a.category}`.toLowerCase())}"><summary><span class="note-meta">${a.date} · ${a.category}</span><h3>${a.title}</h3><span class="note-plus" aria-hidden="true">＋</span></summary><div class="note-expansion"><p>${a.summary}</p>${a.sections?.[0] ? `<p class="note-context">${a.sections[0].paragraphs[0]}</p>` : ''}${wiseButton(`#/article/${a.id}`, '展开阅读', 'note-wise', `展开阅读：${escape(a.title)}`)}</div></details>`).join('');
+  return homeEntries.map(a => {
+    const context = a.sections?.[0]
+      ? `<p class="note-context">${a.sections[0].paragraphs[0]}</p>`
+      : a.excerpt ? `<p class="note-context">${escape(a.excerpt)}</p>` : '';
+    const href = a.href ?? `#/article/${a.id}`;
+    const action = a.actionLabel ?? '展开阅读';
+    return `<details class="home-note" data-note-id="${a.id}" data-note-category="${a.category}"><summary><span class="note-meta">${a.date} · ${a.category}</span><h3>${a.title}</h3><span class="note-plus" aria-hidden="true">＋</span></summary><div class="note-expansion"><p>${a.summary}</p>${context}${wiseButton(href, action, 'note-wise', `${action}：${escape(a.title)}`)}</div></details>`;
+  }).join('');
 }
 
 export function homeMarkup() {
@@ -100,7 +147,7 @@ export function homeMarkup() {
     </div>
     <div class="home-part-track">
       <section id="notes" class="home-part home-part--notes" aria-labelledby="writing-title">
-        <div class="writing-desk wrap"><div class="writing-intro"><h2 id="writing-title">文字，<br>是另一条线索。</h2><p>项目为何开始，遇到了什么困难，<br>以及那些还没想明白的事。</p><a class="uiv-swipe" href="#/journal">进入文字档案</a></div><div class="writing-content"><label class="writing-search">${icon('search')}<input type="search" placeholder="找一篇文字，或一个想法" aria-label="搜索首页文章"><span data-note-count>${articles.length} 篇</span></label><div class="note-filters" role="group" aria-label="筛选首页文章">${['全部', ...new Set(articles.map(a => a.category))].map((c, i) => `<button data-note-filter="${c}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div><div class="home-note-list">${noteRows()}</div><p class="note-empty" hidden role="status">暂时没有找到，试试“FreeChat”或“AI”。</p></div></div>
+        <div class="writing-desk wrap"><div class="writing-intro"><h2 id="writing-title">文字，<br>是另一条线索。</h2><p>项目为何开始，遇到了什么困难，<br>以及那些还没想明白的事。</p><a class="uiv-swipe" href="#/journal">进入文字档案</a></div><div class="writing-content"><label class="writing-search">${icon('search')}<input type="search" placeholder="找一篇文字，或一个想法" aria-label="搜索首页文章"><span data-note-count>${homeEntries.length} 篇</span></label><div class="note-filters" role="group" aria-label="筛选首页文章">${noteCategories.map((c, i) => `<button data-note-filter="${c}" aria-pressed="${i === 0}">${c}</button>`).join('')}</div><div class="home-note-list">${noteRows()}</div><p class="note-empty" hidden role="status">暂时没有找到，试试“FreeChat”或“AI”。</p></div></div>
       </section>
     </div>
     ${homeAlbumView()}
@@ -302,11 +349,15 @@ export function mountHome(root, { enter = true } = {}) {
   }
 
   function filterNotes() {
-    const query = root.querySelector('.writing-search input').value.trim().normalize('NFKC').toLowerCase();
+    const query = normalizeNoteText(root.querySelector('.writing-search input').value).trim();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const compactQuery = query.replace(/\s+/g, '');
     const category = root.querySelector('[data-note-filter][aria-pressed="true"]').dataset.noteFilter;
     const visible = [];
     root.querySelectorAll('.home-note').forEach(note => {
-      const matches = (category === '全部' || note.dataset.noteCategory === category) && note.dataset.noteSearch.normalize('NFKC').includes(query);
+      const entry = noteSearchIndex.get(note.dataset.noteId);
+      const queryMatch = !terms.length || (entry && (terms.every(t => entry.text.includes(t) || entry.compact.includes(t)) || entry.compact.includes(compactQuery)));
+      const matches = (category === '全部' || note.dataset.noteCategory === category) && queryMatch;
       note.hidden = !matches;
       if (matches) visible.push(note);
     });
@@ -320,18 +371,34 @@ export function mountHome(root, { enter = true } = {}) {
     if (!summary || reduced.matches) return;
     event.preventDefault();
     const detail = summary.parentElement;
-    const start = detail.getBoundingClientRect().height;
+    const content = detail.querySelector('.note-expansion');
     const opening = !(detail.dataset.expanding === 'true' || (!detail.dataset.expanding && detail.open));
-    detail.dataset.expanding = String(opening);
+    const start = detail.getBoundingClientRect().height;
     detail._motion?.stop();
-    detail.open = true;
+    detail._contentMotion?.stop();
+    detail.dataset.expanding = String(opening);
     detail.style.height = '';
-    const target = opening ? detail.scrollHeight : summary.getBoundingClientRect().height;
+    detail.style.overflow = '';
+    detail.open = false;
+    const closedHeight = detail.getBoundingClientRect().height;
+    detail.open = true;
+    const openHeight = detail.getBoundingClientRect().height;
+    const target = opening ? openHeight : closedHeight;
+    detail.style.height = `${start}px`;
     detail.style.overflow = 'hidden';
-    detail._motion = animate(detail, { height: [start, target] }, { type: 'spring', stiffness: 320, damping: 34, onComplete: () => {
+    const duration = opening ? .38 : .30;
+    const ease = [.22, 1, .36, 1];
+    if (content) {
+      detail._contentMotion = animate(content, {
+        opacity: opening ? [0, 1] : [1, 0],
+        y: opening ? [-6, 0] : [0, -4],
+      }, { duration: opening ? .34 : .22, ease });
+    }
+    detail._motion = animate(detail, { height: [start, target] }, { duration, ease, onComplete: () => {
       detail.open = opening;
       detail.style.height = '';
       detail.style.overflow = '';
+      if (content) { content.style.opacity = ''; content.style.transform = ''; }
       delete detail.dataset.expanding;
     } });
   }
@@ -398,8 +465,11 @@ export function mountHome(root, { enter = true } = {}) {
     root.querySelectorAll('#work-panel,#feature-panel > *,.home-note').forEach(element => { element.style.opacity = ''; element.style.transform = ''; });
     root.querySelectorAll('.home-note').forEach(note => {
       note._motion?.stop();
+      note._contentMotion?.stop();
       if (note.dataset.expanding) note.open = note.dataset.expanding === 'true';
       note.style.height = ''; note.style.overflow = ''; delete note.dataset.expanding;
+      const content = note.querySelector('.note-expansion');
+      if (content) { content.style.opacity = ''; content.style.transform = ''; }
     });
     root.removeEventListener('click', click); root.removeEventListener('click', summaryClick); root.removeEventListener('keydown', keys); input.removeEventListener('input', filterNotes);
     root.removeEventListener('focusin', revealFocusedControl);
