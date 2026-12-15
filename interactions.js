@@ -188,9 +188,9 @@ export function initInteractions() {
     if (state) moveSelection(group, state, instant);
   };
   const observer = new MutationObserver(records => {
-    if (records.some(record => record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1 && !node.matches('.system-ink,.uiv-glider,.system-toast')))) queueScan();
+    if (records.some(record => record.type === 'attributes' || [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1 && !node.matches('.system-ink,.uiv-glider,.system-toast,.site-snow')))) queueScan();
   });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-pressed'] });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-pressed', 'disabled'] });
   function reset() {
     release();
     for (const [element, animation] of pressMotion) { animation.stop(); element.style.removeProperty('--press-scale'); delete element.dataset.pressed; }

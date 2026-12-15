@@ -370,6 +370,12 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
     requestAnimationFrame(frame);
   }
 
+  function emitCardBounce(element, { clientX, clientY, strength = 1, isQuake = false } = {}) {
+    document.dispatchEvent(new CustomEvent('belate:card-bounce', {
+      detail: { element, clientX, clientY, strength, quake: isQuake },
+    }));
+  }
+
   function quake() {
     if (reduced.matches) return;
     for (const target of quakeCards) {
@@ -378,6 +384,7 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
       target.classList.add('card-quake');
       const animation = target.getAnimations().find(item => item.animationName === 'card-quake');
       animation?.finished.then(() => target.classList.remove('card-quake'), () => {});
+      emitCardBounce(target, { strength: 1.4, isQuake: true });
     }
   }
 
@@ -385,6 +392,10 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
     const box = event.currentTarget.getBoundingClientRect();
     const x = event.detail ? event.clientX : box.left + box.width / 2;
     const y = event.detail ? event.clientY : box.top + box.height / 2;
+    const cardBox = card.getBoundingClientRect();
+    const impactX = event.currentTarget === card && event.detail
+      ? event.clientX
+      : cardBox.left + cardBox.width * (0.24 + Math.random() * 0.52);
     clearTimeout(clickTimer);
     clickTimer = setTimeout(() => { clicks = 0; }, 1600);
     if (++clicks >= 20) {
@@ -396,6 +407,7 @@ export function mountAbout(root, reduced, { replayIntro = true } = {}) {
       return;
     }
     floatWord(x, y, `${SOCIAL_WORDS[(Math.random() * SOCIAL_WORDS.length) | 0]}+1`, false);
+    emitCardBounce(card, { clientX: impactX, clientY: y, strength: 1.0, isQuake: false });
   }
   card.addEventListener('click', event => {
     if (!event.target.closest('a, button')) reactToSocialClick(event);

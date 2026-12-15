@@ -4,14 +4,18 @@ import { readRoute } from './routes.js';
 import { renderView } from './views.js';
 import { novels } from './novels.js';
 import { projects, articles, asset } from './content.js';
+import { videos } from './videos.js';
 import { initGlass } from './glass.js';
 import { mountHome, prepareHome } from './home.js';
 import { preloadImages } from './water-stage.js';
 import { initSiteSearch } from './site-search.js';
 import { initInteractions, showToast, syncNavigation } from './interactions.js';
-import { mountPhotoViewer, photoDetailHref, mountTileEntrance, mountPhotoFilters, readPhotoFilterState, restorePhotoFilters, mountPhotoDetailNav } from './photography.js';
+import { mountPhotoViewer, photoDetailHref, vlogDetailHref, mountVlogPlayer, mountTileEntrance, mountPhotoFilters, readPhotoFilterState, restorePhotoFilters, mountPhotoDetailNav } from './photography.js';
 import { createPhotoPainter, movePhoto, photoBox, photoClip, photoFrame, photoTrack, showPhotoDialog } from './photo-motion.js';
 import { mountAbout } from './about.js';
+import { mountFeedback } from './feedback.js';
+import { initSnow } from './snow.js';
+import { initTheme, settleThemeTransition } from './theme.js';
 import './visits.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -48,7 +52,7 @@ function navSection(value) {
   if (!value) return '';
   if (value.type === 'home' || value.type === 'project') return 'works';
   if (['article', 'novel'].includes(value.type)) return 'journal';
-  if (value.type === 'photo') return 'photography';
+  if (value.type === 'photo' || value.type === 'vlog') return 'photography';
   if (value.type.startsWith('idol') || value.type === 'vision') return 'about';
   return value.type;
 }
@@ -117,11 +121,13 @@ function key(value) { return `${value.type}/${value.id || ''}${value.chapter ? `
 function isAboutDetail(value) {
   return ['vision', 'idol', 'idol-photos'].includes(value?.type);
 }
-function stepToPhoto(dir, title) {
-  const href = photoDetailHref({ title });
+function stepTo(dir, href) {
   const next = readRoute(new URL(href, location.href).href);
   history.replaceState({ ...history.state, scrollY: 0 }, '', href);
   changeRoute(next, { photoStep: dir });
+}
+function stepToPhoto(dir, title) {
+  stepTo(dir, photoDetailHref({ title }));
 }
 // 搜索跳到页内区块：折叠的爱好图组先展开，再滚到它面前。
 function scrollToFocus(id) {
@@ -133,8 +139,10 @@ function scrollToFocus(id) {
   }
   target.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
 }
-function galleryImage(title) {
-  return ($('.photography-page', main) ?? gallery)?.querySelector(`.photo-tile[href="${CSS.escape(photoDetailHref({ title }))}"] img`);
+function galleryImage(id, type = 'photo') {
+  const href = type === 'vlog' ? vlogDetailHref({ id }) : photoDetailHref({ title: id });
+  const selector = type === 'vlog' ? '.vlog-tile' : '.photo-tile';
+  return ($('.photography-page', main) ?? gallery)?.querySelector(`${selector}[href="${CSS.escape(href)}"] img`);
 }
 function flyBetweenPhotos(source, from, target) {
   let to = photoFrame(target);
@@ -185,10 +193,12 @@ function pageTitle(next) {
   if (next.type === 'about') return '关于我 · Belate';
   if (next.type === 'photography') return '摄影集 · Belate';
   if (next.type === 'photo') return `${next.id} · 摄影集 · Belate`;
+  if (next.type === 'vlog') return `${videos.find(v => v.id === next.id)?.title ?? next.id} · VLOG · 摄影集 · Belate`;
   if (next.type === 'idol') return `${next.id === 'yang-chaoyue' ? '杨超越' : next.id} · Belate`;
   if (next.type === 'idol-photos') return `收藏图片 · Belate`;
   if (next.type === 'vision') return `${next.id === 'google' ? 'Google' : 'Xiaomi'} · Belate`;
   if (next.type === 'third-party') return '第三方地址 · Belate';
+  if (next.type === 'guestbook') return '留言 · Belate';
   return 'Belate — 把好奇，做成日常';
 }
 function pageEffects(enter = true, restore = false) {
@@ -197,7 +207,26 @@ function pageEffects(enter = true, restore = false) {
   progress.setAttribute('aria-hidden', 'true');
   if (route.type !== 'home') {
     document.body.append(progress);
-    cleanups.push(scroll(animate(progress, { scaleX: [0, 1] }, { ease: 'linear' })));
+    let progressFrame = 0;
+    const syncReadingProgress = () => {
+      progressFrame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 1 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progress.style.transform = `scaleX(${ratio})`;
+    };
+    const scheduleProgress = () => {
+      if (!progressFrame) progressFrame = requestAnimationFrame(syncReadingProgress);
+    };
+    syncReadingProgress();
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress, { passive: true });
+    document.addEventListener('belate:layout', scheduleProgress);
+    cleanups.push(() => {
+      cancelAnimationFrame(progressFrame);
+      window.removeEventListener('scroll', scheduleProgress);
+      window.removeEventListener('resize', scheduleProgress);
+      document.removeEventListener('belate:layout', scheduleProgress);
+    });
   }
   if (!reduced.matches) {
     const hero = $('.hero');
@@ -245,7 +274,8 @@ function pageEffects(enter = true, restore = false) {
   }
   if (route.type === 'photo' || route.type === 'idol-photos') cleanups.push(mountPhotoViewer(main));
   if (route.type === 'photo') cleanups.push(mountPhotoDetailNav(main, route.id, stepToPhoto));
-  if (!restore && (route.type === 'photography' || route.type === 'idol-photos')) cleanups.push(mountTileEntrance(main, reduced));
+  if (route.type === 'vlog') cleanups.push(mountVlogPlayer(main, route.id));
+  if (!restore && (route.type === 'photography' || route.type === 'idol-photos')) cleanups.push(mountTileEntrance(main, reduced, '.photo-tile, .vlog-tile'));
   // 文集与影集同一套入场：文章行首见视口时逐条淡入上浮，只播一次。
   if (!restore && route.type === 'journal') cleanups.push(mountTileEntrance(main, reduced, '.article-row'));
   if (route.type === 'photography') cleanups.push(mountPhotoFilters(main, reduced, {
@@ -281,9 +311,10 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
   const flyer = !spatial && !reduced.matches && sourceImage?.complete && sourceRect.width ? sourceImage.cloneNode() : null;
   const leavingGallery = route?.type === 'photography';
   if (leavingGallery) gallery = main.firstElementChild;
-  const previousPhoto = route?.type === 'photo' && next.type === 'photography' ? route.id : null;
-  const leavingPhoto = previousPhoto ? $('.photo-original img') :
-    leavingGallery && next.type === 'photo' ? galleryImage(next.id) : null;
+  const returningFrom = ['photo', 'vlog'].includes(route?.type) && next.type === 'photography' ? { type: route.type, id: route.id } : null;
+  const enteringMedia = leavingGallery && ['photo', 'vlog'].includes(next.type) ? { type: next.type, id: next.id } : null;
+  const leavingPhoto = returningFrom ? $(returningFrom.type === 'vlog' ? '.vlog-poster-img' : '.photo-original img') :
+    enteringMedia ? galleryImage(enteringMedia.id, enteringMedia.type) : null;
   const photoOrigin = !reduced.matches && leavingPhoto ? photoFrame(leavingPhoto) : null;
   stopRouteEffects();
   hideImage(true);
@@ -301,6 +332,8 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
     main.replaceChildren(gallery);
     gallery.hidden = false;
   } else main.innerHTML = renderView(next, { returnToAbout: history.state?.returnToAbout });
+  const stopFeedback = mountFeedback(main, next);
+  if (stopFeedback) cleanups.push(stopFeedback);
   if (next.type === 'about') {
     aboutHistoryId = historyId;
     restoreAboutFolds(aboutState);
@@ -310,8 +343,9 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
   siteFooter.hidden = next.type === 'home';
   footerTypingSync();
   document.title = pageTitle(next);
+  snow.onRouteChange(next, { initial });
   $$('.main-nav a').forEach(link => {
-    const active = next.type === 'home' || next.type === 'project' ? 'works' : ['article', 'novel'].includes(next.type) ? 'journal' : next.type === 'photo' ? 'photography' : next.type.startsWith('idol') || next.type === 'vision' ? 'about' : next.type;
+    const active = next.type === 'home' || next.type === 'project' ? 'works' : ['article', 'novel'].includes(next.type) ? 'journal' : next.type === 'photo' || next.type === 'vlog' ? 'photography' : next.type.startsWith('idol') || next.type === 'vision' ? 'about' : next.type;
     if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
@@ -351,19 +385,19 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
     $(`[data-project-choice="${returnFocus}"]`)?.focus({ preventScroll: true });
   }
   const targetImage = $('.case-cover img');
-  const returnTile = previousPhoto && galleryImage(previousPhoto);
+  const returnTile = returningFrom && galleryImage(returningFrom.id, returningFrom.type);
   if (photoOrigin) {
-    const thumbnail = previousPhoto ? (leavingPhoto?.naturalWidth ? leavingPhoto : returnTile) : leavingPhoto;
-    flyBetweenPhotos(thumbnail, photoOrigin, returnTile || $('.photo-original img'));
-    if (next.type === 'photo') {
-      const chrome = $$('.photo-detail-top, .photo-original figcaption, .photo-metadata, .photo-story', main);
+    const thumbnail = returningFrom ? (leavingPhoto?.naturalWidth ? leavingPhoto : returnTile) : leavingPhoto;
+    flyBetweenPhotos(thumbnail, photoOrigin, returnTile || $(next.type === 'vlog' ? '.vlog-poster-img' : '.photo-original img'));
+    if (next.type === 'photo' || next.type === 'vlog') {
+      const chrome = $$('.photo-detail-top, .photo-original figcaption, .vlog-meta-bar, .photo-metadata, .photo-story, .vlog-chrome, .vlog-center-play', main);
       if (chrome.length) routeAnimations.push(animate(chrome, { opacity: [0, 1], y: [7, 0] }, { duration: .34, ease: [.18, .76, .23, 1] }));
-    } else if (previousPhoto) {
+    } else if (returningFrom) {
       const page = $('.photography-page', main);
       if (page) routeAnimations.push(animate(page, { opacity: [.9, 1] }, { duration: .24, ease: [.18, .76, .23, 1] }));
     }
   }
-  const focusTile = returnTile || (restoringPhoto && history.state?.photoTitle ? galleryImage(history.state.photoTitle) : null);
+  const focusTile = returnTile || (restoringPhoto && history.state?.photoTitle ? galleryImage(history.state.photoTitle, history.state.photoType || 'photo') : null);
   if (!initial && focusTile && (photoFrame(focusTile) || restoringPhoto)) focusTile.closest('a')?.focus({ preventScroll: true });
   if (flyer && targetImage) {
     const destination = targetImage.getBoundingClientRect();
@@ -377,7 +411,7 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
       flyer.remove();
     } }));
   }
-  if (!spatial && !reduced.matches && photoStep && next.type === 'photo') {
+  if (!spatial && !reduced.matches && photoStep && (next.type === 'photo' || next.type === 'vlog')) {
     const detail = $('.photo-detail', main);
     if (detail) {
       const stepAnim = detail.animate(
@@ -424,9 +458,11 @@ function changeRoute(next, options = {}) {
   const interrupting = Boolean(activeTransition || pendingRoute);
   const generation = ++navigationGeneration;
   activeTransition?.skipTransition(); activeTransition = null;
-  // 照片详情有自己的飞行转场；其余站内跳转统一走 View Transition。
-  const photoFlow = route?.type === 'photo' || next.type === 'photo';
-  if (options.fromHeader || reduced.matches || photoFlow || interrupting || !document.startViewTransition) {
+  // 照片与 VLOG 在画廊间的点开/返回走共享元素飞行转场，其余跨区与站内跳转统一走 View Transition。
+  const galleryFlow = (route?.type === 'photography' && ['photo', 'vlog'].includes(next.type)) ||
+    (['photo', 'vlog'].includes(route?.type) && next.type === 'photography') ||
+    Boolean(options.photoStep);
+  if (options.fromHeader || reduced.matches || galleryFlow || interrupting || !document.startViewTransition) {
     pendingRoute = null; delete document.documentElement.dataset.navigation;
     clearMorphNames();
     return renderRoute(next, options);
@@ -439,6 +475,7 @@ function changeRoute(next, options = {}) {
     if ($('dialog[open]')) { pendingRoute = null; renderRoute(next, options); return; }
     const goingBack = Boolean(options.restore);
     const oldMainBox = main.getBoundingClientRect();
+    settleThemeTransition();
     document.documentElement.dataset.navigation = goingBack ? 'back' : 'forward';
     clearMorphNames();
     // Separate snapshots keep both pages in their original viewport coordinates across any scroll offset.
@@ -552,7 +589,7 @@ function navigate(link, event) {
     history.back();
     return;
   }
-  if (route?.type === 'photo' && next.type === 'photography' &&
+  if (['photo', 'vlog'].includes(route?.type) && next.type === 'photography' &&
       link.matches('.photo-back') && history.state?.returnToPhotography) {
     pendingBackPoint = point;
     history.back();
@@ -572,7 +609,8 @@ function navigate(link, event) {
     const novelChapter = fromNovelToc && next.type === 'novel' && next.chapter && next.id === route.id ? next.chapter : null;
     const fromPhotography = route?.type === 'photography';
     const photoState = fromPhotography ? readPhotoFilterState(main) : null;
-    const photoTitle = fromPhotography && next.type === 'photo' ? next.id : null;
+    const photoTitle = fromPhotography && (next.type === 'photo' || next.type === 'vlog') ? next.id : null;
+    const photoType = photoTitle ? next.type : null;
     const aboutState = rememberAbout(link);
     if (photoState) photoHistory.set(historyId, photoState);
     historyPositions.set(historyId, window.scrollY);
@@ -580,7 +618,7 @@ function navigate(link, event) {
       ...history.state, scrollY: window.scrollY,
       ...(fromJournal ? { journalArticle } : {}),
       ...(fromNovelToc ? { novelChapter } : {}),
-      ...(fromPhotography ? { photoState, photoTitle } : {}),
+      ...(fromPhotography ? { photoState, photoTitle, photoType } : {}),
       ...(aboutState ? { aboutState } : {}),
     }, '', location.href);
     historyId = ++nextHistoryId;
@@ -592,12 +630,16 @@ function navigate(link, event) {
       ...(aboutState && isAboutDetail(next) ? { returnToAbout: true } : {}),
     }, '', url);
   }
-  const stepLink = link.closest('.photo-step[data-photo-step]');
-  if (route?.type === 'photo' && stepLink && next.type === 'photo') {
-    stepToPhoto(Number(stepLink.dataset.photoStep) || 1, next.id);
+  const stepLink = link.closest('.photo-step[data-photo-step], .photo-step[data-vlog-step]');
+  if (route?.type === 'photo' && stepLink?.dataset.photoStep && next.type === 'photo') {
+    stepTo(Number(stepLink.dataset.photoStep) || 1, photoDetailHref({ title: next.id }));
     return;
   }
-  const fromHeader = Boolean(link.closest('.site-header'));
+  if (route?.type === 'vlog' && stepLink?.dataset.vlogStep && next.type === 'vlog') {
+    stepTo(Number(stepLink.dataset.vlogStep) || 1, vlogDetailHref({ id: next.id }));
+    return;
+  }
+  const fromHeader = Boolean(link.closest('.main-nav'));
   const fromNavIdx = NAV_ORDER.indexOf(navSection(route));
   const toNavIdx = NAV_ORDER.indexOf(navSection(next));
   const navDir = fromHeader && fromNavIdx >= 0 && toNavIdx >= 0 ? Math.sign(toNavIdx - fromNavIdx) : 0;
@@ -606,7 +648,7 @@ function navigate(link, event) {
     fromHeader,
     navDir,
     resetHome: next.type === 'home' && !next.section,
-    restore: route?.type === 'photo' && next.type === 'photography',
+    restore: ['photo', 'vlog'].includes(route?.type) && next.type === 'photography',
     point,
     link,
   });
@@ -857,7 +899,9 @@ reduced.addEventListener('change', () => {
   pageEffects();
 });
 initGlass();
+initTheme();
 initInteractions();
+const snow = initSnow();
 initSiteSearch();
 
 // 页首名字：Belate. ⇄ 胡勃阳.，立方体翻面；不再作为回首页链接（首页由导航“摘要”负责）。
@@ -1049,7 +1093,7 @@ mobileBackPill.textContent = '← 返回';
 document.body.append(mobileBackPill);
 
 function currentBackTarget() {
-  if (!['article', 'novel', 'project', 'photo', 'vision', 'idol', 'idol-photos'].includes(route?.type)) return null;
+  if (!['article', 'novel', 'project', 'photo', 'vlog', 'vision', 'idol', 'idol-photos'].includes(route?.type)) return null;
   return $('.back-link, .photo-back', main);
 }
 function syncMobileBackPill() {
@@ -1076,9 +1120,11 @@ document.addEventListener('pointerover', event => {
   clearTimeout(warmTimer);
   warmTimer = setTimeout(() => {
     const target = readRoute(new URL(link.href, location.href).href);
-    if (target.type === 'photo') {
-      const src = `./PhotoPreviews/${encodeURIComponent(target.id)}.webp`;
-      if (!warmedUrls.has(src)) {
+    if (target.type === 'photo' || target.type === 'vlog') {
+      const src = target.type === 'vlog'
+        ? videos.find(v => v.id === target.id)?.poster
+        : `./PhotoPreviews/${encodeURIComponent(target.id)}.webp`;
+      if (src && !warmedUrls.has(src)) {
         warmedUrls.add(src);
         const img = new Image();
         img.src = src;

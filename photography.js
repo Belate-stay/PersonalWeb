@@ -1,8 +1,12 @@
 import { photos } from './photos.js';
+import { videos, vlogDetailHref, formatBytes, videoUrl } from './videos.js';
+import { vlogPlayerMarkup, mountVlogPlayer } from './vlog-player.js';
 import { animate, stagger } from './vendor/motion.js';
 import { animateSpring } from './motion.js';
 import { createPhotoPainter, movePhoto, photoFrame, showPhotoDialog } from './photo-motion.js';
 import { icon } from './icons.js';
+
+export { vlogDetailHref, mountVlogPlayer };
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -346,7 +350,7 @@ export function galleryView() {
   return `<article class="photography-page wrap">
     <header class="photography-header"><h1>摄影集</h1><p class="photography-count">共 <span>${photos.length}</span> 幅</p></header>
     <nav class="photo-format-nav" aria-label="按画幅浏览">${groups.map((group, index) =>
-      `<a href="#${group.id}" data-section="${group.id}"${index === 0 ? ' aria-current="location"' : ''}>${group.label}</a>`).join('')}<button type="button" class="photo-filter-toggle" data-photo-filter-toggle aria-expanded="false" aria-controls="photo-filters" aria-label="展开筛选" title="展开筛选"></button></nav>
+      `<a href="#${group.id}" data-section="${group.id}"${index === 0 ? ' aria-current="location"' : ''}>${group.label}</a>`).join('')}<a href="#vlog" data-section="vlog">VLOG</a><button type="button" class="photo-filter-toggle" data-photo-filter-toggle aria-expanded="false" aria-controls="photo-filters" aria-label="展开筛选" title="展开筛选"></button></nav>
     <section class="photo-filters" id="photo-filters" data-open="false" aria-label="按地点、机型与年份筛选照片">
       <div class="photo-filters-clip">
         <div class="photo-filters-body">
@@ -365,6 +369,67 @@ export function galleryView() {
         <figure><div class="photo-tile-frame" style="--photo-ratio:${photo.width / photo.height}">${photoImage(photo, 'lazy', preview(photo))}${tileMeta(photo)}</div><figcaption>${escape(photo.title)}</figcaption></figure>
       </a>`).join('')}</div>
     </section>`).join('')}
+    <section class="vlog-group" id="vlog" aria-labelledby="vlog-title">
+      <header class="vlog-group-head">
+        <h2 id="vlog-title">VLOG</h2>
+        <span class="vlog-group-sub">动态影像 · ${videos.length} 支短片</span>
+      </header>
+      <div class="vlog-grid">${videos.map(v => {
+        const maxQ = v.master;
+        const specBadge = maxQ.height >= 2160 ? '4K' : `${maxQ.height}P`;
+        return `<a class="vlog-tile" href="${vlogDetailHref(v)}" data-vlog-id="${escape(v.id)}">
+          <figure>
+            <div class="vlog-tile-frame">
+              <img class="vlog-tile-poster" src="${v.poster}" width="${maxQ.width}" height="${maxQ.height}" alt="${escape(v.title)}" loading="lazy" decoding="async" draggable="false">
+              <span class="vlog-tile-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8.5 5.4c-.7-.4-1.5.1-1.5.9v11.4c0 .8.8 1.3 1.5.9l9.5-5.7c.7-.4.7-1.4 0-1.8L8.5 5.4Z"/></svg></span>
+              <span class="vlog-tile-spec" aria-hidden="true">${specBadge}</span>
+              <span class="vlog-tile-duration" aria-hidden="true">${v.durationLabel}</span>
+            </div>
+            <figcaption>${escape(v.title)}</figcaption>
+          </figure>
+        </a>`;
+      }).join('')}</div>
+    </section>
+  </article>`;
+}
+
+export function vlogView(id) {
+  const index = Math.max(0, videos.findIndex(item => item.id === id));
+  const video = videos[index];
+  const prevVideo = videos[(index - 1 + videos.length) % videos.length];
+  const nextVideo = videos[(index + 1) % videos.length];
+  const maxQ = video.master;
+  const masterBadge = maxQ.height >= 2160 ? '4K' : `${maxQ.height}P`;
+  const downloadHref = videoUrl(maxQ, { download: true });
+  const localAttr = localFile() ? ' target="_blank" rel="noopener" title="下载需启动本地预览"' : '';
+  const metadata = [
+    ['文件名称', maxQ.file],
+    ['文件大小', formatBytes(maxQ.bytes)],
+    ['分辨率', `${maxQ.width} × ${maxQ.height}`],
+    ['帧率', `${maxQ.fps} fps`],
+    ['视频时长', video.durationLabel],
+  ];
+  return `<article class="photography-page photo-detail vlog-detail wrap">
+    <div class="photo-detail-top"><a href="#/photography" class="photo-back">← 返回摄影集</a>
+      <nav class="photo-detail-nav" aria-label="切换前后视频">
+        <a href="${vlogDetailHref(prevVideo)}" class="photo-step" data-vlog-step="-1" data-vlog-target="${escape(prevVideo.id)}" aria-label="上一条：${escape(prevVideo.title)}">← 上一条</a>
+        <span class="photo-step-index" aria-hidden="true">${index + 1} / ${videos.length}</span>
+        <a href="${vlogDetailHref(nextVideo)}" class="photo-step" data-vlog-step="1" data-vlog-target="${escape(nextVideo.id)}" aria-label="下一条：${escape(nextVideo.title)}">下一条 →</a>
+      </nav>
+    </div>
+    <figure class="vlog-stage-figure">
+      ${vlogPlayerMarkup(video)}
+      <figcaption class="vlog-meta-bar">
+        <h1>${escape(video.title)}</h1>
+        <div class="photo-detail-actions"><a class="photo-download" href="${downloadHref}" download="${escape(maxQ.file)}"${localAttr}>下载原片（${masterBadge}） ↓</a></div>
+      </figcaption>
+      ${localFile() ? '<p class="photo-download-note">下载原片需启动本地预览，双击同目录的「打开 Belate.cmd」即可。</p>' : ''}
+    </figure>
+    <section class="photo-metadata" aria-label="视频信息">
+      <dl class="photo-metadata-row">${metadata.map(([label, value]) => `
+        <div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
+    </section>
+    <section class="photo-story" aria-label="视频文案"><p>${escape(video.story)}</p></section>
   </article>`;
 }
 
@@ -467,6 +532,7 @@ export function mountPhotoDetailNav(root, currentTitle, onStep) {
 export function mountTileEntrance(root, reduced, selector = '.photo-tile') {
   if (reduced.matches || typeof IntersectionObserver !== 'function') return () => {};
   const items = [...root.querySelectorAll(selector)];
+  const entrances = new Set();
   for (const item of items) item.style.opacity = '0';
   const observer = new IntersectionObserver(entries => {
     let order = 0;
@@ -474,15 +540,22 @@ export function mountTileEntrance(root, reduced, selector = '.photo-tile') {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
       entry.target.style.opacity = '';
-      animate(entry.target, { opacity: [0, 1], y: [16, 0] }, {
+      const animation = animate(entry.target, { opacity: [0, 1], y: [16, 0] }, {
         duration: .55,
         delay: Math.min(order++ * .07, .28),
         ease: [.16, 1, .3, 1],
       });
+      entrances.add(animation);
+      const settled = () => entrances.delete(animation);
+      animation.finished.then(settled, settled);
     }
   }, { threshold: .1 });
   for (const item of items) observer.observe(item);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    for (const animation of entrances) animation.cancel();
+    for (const item of items) item.style.removeProperty('opacity');
+  };
 }
 
 // 摄影集的第二浏览轴：地点 / 机型 / 年份。三个维度各选一个取交集，只隐藏瓦片与空画幅组，
@@ -570,6 +643,7 @@ export function mountPhotoFilters(root, reduced, { onChange } = {}) {
   const active = readPhotoFilterState(root) ?? { place: null, device: null, year: null, open: false };
   let animations = [];
   let heightAnimation = null;
+  let bodyAnimation = null;
   // 筛选面板默认折叠：小尖头展开/收起，高度过渡先快后慢；收起后内容不可聚焦。
   function setOpen(next, animateNow) {
     // 先量当前高度再改 data-open，否则 CSS 已切到目标态，动画起止点会一样。
@@ -577,7 +651,9 @@ export function mountPhotoFilters(root, reduced, { onChange } = {}) {
     syncFilterPanelState(panel, toggle, clip, next);
     if (!clip || !body) return;
     heightAnimation?.stop();
+    bodyAnimation?.cancel();
     heightAnimation = null;
+    bodyAnimation = null;
     if (animateNow && !reduced.matches) {
       const to = next ? body.getBoundingClientRect().height : 0;
       clip.style.height = `${from}px`;
@@ -588,7 +664,7 @@ export function mountPhotoFilters(root, reduced, { onChange } = {}) {
         clip.style.height = '';
         document.dispatchEvent(new Event('belate:layout'));
       }).catch(() => {});
-      animate(body, { opacity: next ? [0, 1] : [1, 0] }, { duration: .32, ease: [.16, 1, .3, 1] });
+      bodyAnimation = animate(body, { opacity: next ? [0, 1] : [1, 0] }, { duration: .32, ease: [.16, 1, .3, 1] });
     } else {
       clip.style.height = '';
       body.style.opacity = '';
@@ -632,7 +708,8 @@ export function mountPhotoFilters(root, reduced, { onChange } = {}) {
     panel.removeEventListener('click', onClick);
     toggle?.removeEventListener('click', onToggle);
     heightAnimation?.stop();
-    animations.forEach(animation => animation.stop());
+    bodyAnimation?.cancel();
+    animations.forEach(animation => animation.cancel());
   };
 }
 

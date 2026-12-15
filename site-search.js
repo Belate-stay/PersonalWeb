@@ -3,8 +3,9 @@ import { articleBodies } from './article-bodies.js';
 import { personalArticleBodies } from './personal-articles.js';
 import { icon } from './icons.js';
 import { photos } from './photos.js';
+import { videos } from './videos.js';
 import { novels, novelEntries } from './novels.js';
-import { photoDetailHref, photoStory } from './photography.js';
+import { photoDetailHref, photoStory, vlogDetailHref } from './photography.js';
 import { sourceGroups, licenseGroups } from './sources.js';
 import { visionView } from './vision.js';
 import { idolView } from './idol.js';
@@ -82,6 +83,14 @@ const rawPages = [
     category: '摄影',
     href: photoDetailHref(photo),
     body: [photo.device, photo.capturedAt, photo.shutter, photo.aperture, `ISO ${photo.iso}`, photo.focalLength, photoStory(photo.title)].filter(Boolean).join(' '),
+  })),
+  ...videos.map(v => ({
+    title: v.title,
+    filename: v.master.file,
+    summary: `${v.master.height >= 2160 ? '4K' : `${v.master.height}P`} · ${v.durationLabel} · VLOG`,
+    category: 'VLOG',
+    href: vlogDetailHref(v),
+    body: `${v.story} ${v.sources.map(s => `${s.label} ${s.file}`).join(' ')}`,
   })),
   {
     title: '关于 Belate',

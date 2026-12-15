@@ -3,7 +3,7 @@ import { homeMarkup as homeView } from './home.js';
 import { articleBodies } from './article-bodies.js';
 import { personalArticleBodies } from './personal-articles.js';
 import { novels, novelEntries } from './novels.js';
-import { galleryView, photoView } from './photography.js';
+import { galleryView, photoView, vlogView } from './photography.js';
 import { idolView, idolPhotosView } from './idol.js';
 import { idolPhotos } from './idol-photos.js';
 import { icon } from './icons.js';
@@ -387,9 +387,11 @@ export function renderView(route, { returnToAbout = false } = {}) {
   if (route.type === 'about') return aboutView();
   if (route.type === 'photography') return galleryView();
   if (route.type === 'photo') return photoView(route.id);
+  if (route.type === 'vlog') return vlogView(route.id);
   if (route.type === 'idol') return idolView(route.id);
   if (route.type === 'idol-photos') return idolPhotosView(route.id, returnToAbout);
   if (route.type === 'vision') return visionView(route.id);
   if (route.type === 'third-party') return sourcesView();
+  if (route.type === 'guestbook') return '<header class="page-title wrap guestbook-title"><h1>留言<span>。</span></h1></header>';
   return homeView();
 }

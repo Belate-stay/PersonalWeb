@@ -1,9 +1,11 @@
 import { articles } from './articles.js';
 import { novels } from './novels.js';
 import { photos } from './photos.js';
+import { videos } from './videos.js';
 const projects = new Set(['freechat', 'codex-continue', 'wzti']);
 const articleIds = new Set(articles.map(article => article.id));
 const photoTitles = new Set(photos.map(photo => photo.title));
+const videoIds = new Set(videos.map(video => video.id));
 const visionIds = new Set(['google', 'xiaomi']);
 
 export function readRoute(href) {
@@ -32,7 +34,9 @@ export function readRoute(href) {
     if (parts.length === 2) return { type: 'idol', id: parts[1] };
     if (parts.length === 3 && parts[2] === 'photos') return { type: 'idol-photos', id: parts[1] };
   }
+  if (parts[0] === 'vlog' && parts.length === 2 && videoIds.has(parts[1])) return { type: 'vlog', id: parts[1] };
   if (parts[0] === 'third-party') return { type: 'third-party' };
+  if (parts[0] === 'guestbook' && parts.length === 1) return { type: 'guestbook' };
   if (['journal', 'about'].includes(parts[0])) return { type: parts[0], ...(parts[0] === 'about' && focus ? { focus } : {}) };
   if (!url.hash && projects.has(url.searchParams.get('project'))) return { type: 'project', id: url.searchParams.get('project') };
   if (['works', 'notes', 'about-home', 'main'].includes(parts[0])) return { type: 'home', section: parts[0] };

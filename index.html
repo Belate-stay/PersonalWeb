@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="belate-feedback" content="">
   <meta name="theme-color" content="#f6f7f4">
+  <script>(function(){try{var s=localStorage.getItem('belate-theme');var t=s==='dark'||s==='light'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#0f1513':'#f6f7f4';}catch(e){}})();</script>
   <meta name="description" content="Belate 的个人空间：FreeChat、Codex-Continue 与 WZTI 的制作记录，关于 AI 和学习的文章，还有照片与日常。">
   <title>Belate — 把好奇，做成日常</title>
   <!-- 对外分享卡（OG/Twitter）：部署域名变更时同步更新下面几个绝对地址；og-cover.jpg 在 dist/assets/。 -->
@@ -33,6 +35,8 @@
   <link rel="stylesheet" href="./article-reading.css">
   <link rel="stylesheet" href="./photography.css">
   <link rel="stylesheet" href="./about.css">
+  <link rel="stylesheet" href="./theme-dark.css">
+  <link rel="stylesheet" href="./theme.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -47,13 +51,14 @@
     </nav>
     <div class="header-tools">
       <div class="site-search-slot"><button type="button" class="search-launch" data-open-search aria-controls="site-search" aria-expanded="false" aria-label="搜索全站"></button></div>
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换到深色模式" title="切换到深色模式"><svg class="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><mask id="theme-toggle-mask"><rect width="24" height="24" fill="#fff"/><circle class="theme-toggle-bite" cx="19" cy="5" r="6.2" fill="#000"/></mask><circle class="theme-toggle-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-toggle-mask)"/><g class="theme-toggle-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.2v2M12 19.8v2M2.2 12h2M19.8 12h2M5.07 5.07l1.41 1.41M17.52 17.52l1.41 1.41M5.07 18.93l1.41-1.41M17.52 6.48l1.41-1.41"/></g></svg></button>
       <a class="github-link" href="https://github.com/Belate-stay/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">GitHub</a>
     </div>
   </header>
   <main id="main" tabindex="-1"></main>
   <footer class="site-footer">
     <div class="footer-top wrap"><p>想法还在继续。</p><a class="uiv-parrot footer-parrot" href="https://github.com/Belate-stay/" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 见"><span class="uiv-parrot-text"><span>在</span><span>GitHub</span><span>见</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>在</span><span>GitHub</span><span>见</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a></div>
-    <div class="footer-bottom wrap"><a href="#/" class="footer-name" aria-label="Belate"><span class="footer-name-text">Belate</span><span class="footer-name-caret" aria-hidden="true"></span></a><div><a class="uiv-parrot footer-parrot" href="https://blog.csdn.net/weixin_51354748" target="_blank" rel="noopener noreferrer" aria-label="CSDN"><span class="uiv-parrot-text"><span>CSDN</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>CSDN</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a><a class="uiv-parrot footer-parrot" href="#/third-party" aria-label="第三方地址"><span class="uiv-parrot-text"><span>第三方</span><span>地址</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>第三方</span><span>地址</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a><span>个人作品与记录 · 2026</span><button class="uiv-parrot footer-parrot back-top" type="button" aria-label="回到页面顶部"><span class="uiv-parrot-text"><span>回到</span><span>开头</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>回到</span><span>开头</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></button></div></div>
+    <div class="footer-bottom wrap"><a href="#/" class="footer-name" aria-label="Belate"><span class="footer-name-text">Belate</span><span class="footer-name-caret" aria-hidden="true"></span></a><div><a class="uiv-parrot footer-parrot" href="https://blog.csdn.net/weixin_51354748" target="_blank" rel="noopener noreferrer" aria-label="CSDN"><span class="uiv-parrot-text"><span>CSDN</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>CSDN</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a><a class="uiv-parrot footer-parrot" href="#/third-party" aria-label="第三方地址"><span class="uiv-parrot-text"><span>第三方</span><span>地址</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>第三方</span><span>地址</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a><a class="uiv-parrot footer-parrot footer-guestbook" href="#/guestbook" aria-label="留言"><span class="uiv-parrot-text"><span>留</span><span>言</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>留</span><span>言</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a><span>个人作品与记录 · 2026</span><button class="uiv-parrot footer-parrot back-top" type="button" aria-label="回到页面顶部"><span class="uiv-parrot-text"><span>回到</span><span>开头</span></span><span class="uiv-parrot-clone" aria-hidden="true"><span>回到</span><span>开头</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></button></div></div>
   </footer>
   <dialog id="image-dialog" aria-label="图片预览">
     <button id="close-image" aria-label="关闭图片预览">关闭 <span aria-hidden="true">×</span></button>
