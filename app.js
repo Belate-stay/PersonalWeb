@@ -16,6 +16,7 @@ import { mountAbout } from './about.js';
 import { mountFeedback } from './feedback.js';
 import { initSnow } from './snow.js';
 import { initTheme, settleThemeTransition } from './theme.js';
+import { trackRoute } from './telemetry.js';
 import './visits.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -343,6 +344,7 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
   siteFooter.hidden = next.type === 'home';
   footerTypingSync();
   document.title = pageTitle(next);
+  trackRoute(next, document.title);
   snow.onRouteChange(next, { initial });
   $$('.main-nav a').forEach(link => {
     const active = next.type === 'home' || next.type === 'project' ? 'works' : ['article', 'novel'].includes(next.type) ? 'journal' : next.type === 'photo' || next.type === 'vlog' ? 'photography' : next.type.startsWith('idol') || next.type === 'vision' ? 'about' : next.type;

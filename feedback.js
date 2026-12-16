@@ -160,6 +160,11 @@ export function mountFeedback(root, route) {
     }
     const reply = await fetch(url, options);
     if (reply.status === 429) throw new Error('rate');
+    if (reply.status === 403) {
+      let code = 'blocked';
+      try { const j = await reply.json(); if (j?.error) code = j.error; } catch {}
+      throw new Error(code);
+    }
     if (!reply.ok) throw new Error('unavailable');
     return reply.json();
   }
@@ -209,6 +214,9 @@ export function mountFeedback(root, route) {
         if (button === like) delete like.dataset.state;
         retry.hidden = initialized;
         const text = error.message === 'rate' ? '操作太快，请稍后再试。' :
+          error.message === 'disabled' ? '站长已暂时关闭留言与评论提交。' :
+          error.message === 'blocked' ? '内容包含限制词汇，请修改后重试。' :
+          error.message === 'banned' ? '当前无法发表内容。' :
           button === submit ? '发送失败，内容已保留。' : '连接暂时不可用，请重试。';
         setStatus(text, 'error');
       }
