@@ -58,7 +58,7 @@ export function vlogPlayerMarkup(video) {
     <div class="vlog-burst vlog-burst--right" data-vlog-burst="right" hidden aria-hidden="true"><span>+10s ▸▸</span></div>
     <div class="vlog-pulse" data-vlog-pulse hidden aria-hidden="true"></div>
     <div class="vlog-fallback-note" data-vlog-error hidden role="status">
-      <p>当前网络地址暂未检测到视频文件，请在 GitHub Releases 上传对应原片，或启动本地预览播放完整视频。</p>
+      <p>视频暂时无法加载，请稍后刷新或切换清晰度重试。</p>
     </div>
     <button type="button" class="vlog-center-play" data-vlog-center-play aria-label="播放 ${escape(video.title)}">
       <span class="vlog-center-ring">${ICONS.playLarge}</span>

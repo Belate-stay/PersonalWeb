@@ -1,5 +1,5 @@
-// VLOG 视频数据：本地优先直连 ./Videos/，公网（HTTPS 非本地）支持经由 GitHub Releases 或 <meta name="belate-video-base"> 访问未压缩原片。
-export const VIDEO_RELEASE_BASE = 'https://github.com/Belate-stay/PersonalWeb/releases/download/vlog-media';
+// VLOG 视频数据：本地优先直连 ./Videos/，公网（HTTPS 非本地）通过自建阿里云服务器（freechater.com/belate-media）或 <meta name="belate-video-base"> 直出原片与流畅版。
+export const VIDEO_RELEASE_BASE = 'https://freechater.com/belate-media';
 
 export const videos = [
   {
