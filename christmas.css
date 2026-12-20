@@ -1,0 +1,851 @@
+/* Belate 圣诞限定装扮（冬夜暖灯 · Q版 3D 手办与交互动效）：兼顾浅/深双主题与阅读克制 */
+
+/* ===== 1. 顶部导航栏暖光小灯串（零点击遮挡） ===== */
+.xmas-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: 22px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+  transition: opacity .35s var(--ease);
+}
+
+.xmas-garland-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+}
+
+.xmas-garland-wire path {
+  fill: none;
+  stroke: rgb(42 66 53 / .20);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+html[data-theme="dark"] .xmas-garland-wire path {
+  stroke: rgb(172 204 186 / .18);
+}
+
+.xmas-bulb {
+  position: absolute;
+  top: var(--by, 6px);
+  left: var(--bx, 50%);
+  width: 9px;
+  height: 13px;
+  margin-left: -4.5px;
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--sway, 0deg) + var(--idle, 0deg)));
+  transition: transform .42s cubic-bezier(.22, 1.4, .36, 1), filter .28s ease;
+  will-change: transform;
+}
+
+.xmas-bulb::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: #4e5e54;
+}
+
+.xmas-bulb::after {
+  content: '';
+  position: absolute;
+  left: 1.5px;
+  top: 2.5px;
+  width: 6px;
+  height: 8.5px;
+  border-radius: 50% 50% 55% 55% / 42% 42% 58% 58%;
+  background: var(--bc, #f4cf6e);
+  box-shadow: 0 0 6px 1px var(--bglow, rgb(244 207 110 / .42));
+  opacity: var(--bo, .78);
+  animation: xmas-bulb-breathe var(--bdur, 3.6s) ease-in-out var(--bdel, 0s) infinite;
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+
+html[data-theme="dark"] .xmas-bulb::after {
+  box-shadow: 0 0 11px 2.5px var(--bglow, rgb(244 207 110 / .68)), 0 0 22px 4px var(--bglow, rgb(244 207 110 / .24));
+  opacity: .92;
+}
+
+.xmas-bulb.is-wave::after,
+.xmas-bulb.is-breeze::after {
+  transform: scale(1.26);
+  box-shadow: 0 0 14px 4px var(--bglow, rgb(255 219 122 / .88)), 0 0 28px 6px var(--bglow, rgb(255 219 122 / .36));
+}
+
+@keyframes xmas-bulb-breathe {
+  0%, 100% { opacity: .54; filter: brightness(.92); }
+  50% { opacity: 1; filter: brightness(1.16); }
+}
+
+/* ===== 2. Belate. 标志左上角立体小圣诞帽 ===== */
+.site-header .wordmark {
+  position: relative;
+}
+
+.xmas-hat {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 22px;
+  height: 19px;
+  pointer-events: none;
+  transform-origin: 58% 82%;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .18));
+  transition: transform .52s cubic-bezier(.22, 1.55, .38, 1);
+  z-index: 3;
+}
+
+.site-header .wordmark:hover .xmas-hat {
+  transform: rotate(-25deg) translateY(-1.5px) scale(1.06);
+}
+
+.site-header .wordmark.is-xmas-bob .xmas-hat {
+  animation: xmas-hat-bob .65s cubic-bezier(.22, 1.48, .38, 1);
+}
+
+@keyframes xmas-hat-bob {
+  0% { transform: rotate(-16deg) scale(1); }
+  28% { transform: rotate(-34deg) translateY(-4px) scale(1.14, .92); }
+  58% { transform: rotate(-6deg) translateY(1px) scale(.96, 1.05); }
+  80% { transform: rotate(-20deg) scale(1.02); }
+  100% { transform: rotate(-16deg) scale(1); }
+}
+
+/* ===== 3. 页脚冬夜松枝与微星点缀 ===== */
+.xmas-footer-trim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 var(--gutter) 14px;
+  pointer-events: none;
+  opacity: .72;
+}
+
+.xmas-footer-trim i {
+  flex: 1;
+  max-width: 220px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(70 112 90 / .28), transparent);
+}
+
+html[data-theme="dark"] .xmas-footer-trim i {
+  background: linear-gradient(90deg, transparent, rgb(156 198 174 / .24), transparent);
+}
+
+.xmas-footer-trim span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: .16em;
+  color: rgb(62 94 78 / .72);
+}
+
+html[data-theme="dark"] .xmas-footer-trim span {
+  color: rgb(168 202 184 / .68);
+}
+
+/* ===== 4. 右下角 Q 版 3D 互动圣诞树与掉落礼盒 ===== */
+.xmas-corner {
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  z-index: 64;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.xmas-stage-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.xmas-tree-btn {
+  position: relative;
+  width: 82px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 94%;
+  transition: filter .28s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xmas-tree-btn:focus-visible {
+  outline: 2px solid #d9a441;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.xmas-tree-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgb(20 40 30 / .22));
+  transition: transform .42s cubic-bezier(.22, 1.45, .36, 1), filter .3s ease;
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .xmas-tree-img {
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / .62)) drop-shadow(0 0 18px rgb(245 204 108 / .18));
+}
+
+.xmas-tree-btn:hover .xmas-tree-img {
+  transform: translateY(-3px) scale(1.04);
+}
+
+/* 树身实时闪烁小彩灯（精确贴合树冠坐标） */
+.xmas-tree-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.xmas-tree-lights i {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--lc, #ffe08a);
+  box-shadow: 0 0 8px 2px var(--lc, #ffe08a);
+  animation: xmas-twinkle var(--td, 2.4s) ease-in-out var(--tl, 0s) infinite;
+}
+
+.xmas-tree-lights i.star {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: radial-gradient(circle, #fff8d6 0%, #ffd36b 55%, transparent 72%);
+  box-shadow: 0 0 14px 4px rgb(255 215 112 / .65);
+}
+
+html[data-theme="dark"] .xmas-tree-lights i {
+  box-shadow: 0 0 11px 3px var(--lc, #ffe08a), 0 0 22px 5px rgb(255 216 122 / .28);
+}
+
+.xmas-tree-btn.is-wave .xmas-tree-lights i {
+  animation-duration: .55s;
+  transform: scale(1.55);
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: .38; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+/* 树旁待拆礼盒按钮 */
+.xmas-gift-drop {
+  position: relative;
+  width: 52px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 90%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xmas-gift-drop img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgb(40 16 18 / .28));
+  transition: transform .36s cubic-bezier(.22, 1.48, .36, 1);
+}
+
+.xmas-gift-drop:hover img {
+  transform: translateY(-4px) rotate(-5deg) scale(1.09);
+}
+
+.xmas-gift-drop::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 116 / .46), transparent 68%);
+  animation: xmas-gift-aura 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes xmas-gift-aura {
+  0%, 100% { transform: scale(.9); opacity: .45; }
+  50% { transform: scale(1.22); opacity: .95; }
+}
+
+.xmas-gift-drop.is-idle {
+  animation: xmas-gift-nudge 3.6s ease-in-out infinite;
+}
+
+@keyframes xmas-gift-nudge {
+  0%, 82%, 100% { transform: rotate(0deg) scale(1); }
+  86% { transform: rotate(-7deg) scale(1.04, .96); }
+  91% { transform: rotate(6deg) scale(.97, 1.04); }
+  95% { transform: rotate(-3deg) scale(1.01); }
+}
+
+/* 树上方轻量浮现祝福签 */
+.xmas-bubble {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 10px);
+  max-width: 224px;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: rgb(255 252 246 / .94);
+  border: 1px solid rgb(188 154 98 / .32);
+  color: #24382d;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  box-shadow: 0 12px 28px -10px rgb(20 38 28 / .24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(.94);
+  transition: opacity .32s var(--ease), transform .42s cubic-bezier(.22, 1.32, .36, 1);
+}
+
+html[data-theme="dark"] .xmas-bubble {
+  background: rgb(22 30 26 / .94);
+  border-color: rgb(240 202 120 / .28);
+  color: #e9f1ec;
+  box-shadow: 0 14px 32px -10px rgb(0 0 0 / .65);
+}
+
+.xmas-bubble.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 右下角微控制胶囊（悬停显形，平时极淡） */
+.xmas-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  opacity: .42;
+  transition: opacity .25s ease;
+}
+
+.xmas-corner:hover .xmas-controls,
+.xmas-corner:focus-within .xmas-controls,
+.xmas-corner.is-collapsed .xmas-controls {
+  opacity: 1;
+}
+
+.xmas-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(56 84 68 / .18);
+  background: rgb(250 252 248 / .84);
+  color: #2c4a3c;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 3px 10px -4px rgb(0 0 0 / .16);
+  transition: transform .22s cubic-bezier(.22, 1.4, .36, 1), background .2s, border-color .2s;
+}
+
+html[data-theme="dark"] .xmas-mini-btn {
+  background: rgb(22 31 27 / .86);
+  border-color: rgb(206 230 216 / .16);
+  color: #cdded4;
+}
+
+.xmas-mini-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgb(214 168 78 / .55);
+}
+
+.xmas-corner.is-collapsed .xmas-stage-row {
+  display: none;
+}
+
+/* ===== 5. 随机飞跃的 Q 版 3D 圣诞老人驯鹿雪橇 ===== */
+.xmas-sky-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 66;
+  overflow: hidden;
+}
+
+.xmas-sleigh {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: clamp(138px, 14vw, 186px);
+  aspect-ratio: 560 / 399;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  transform-origin: 50% 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xmas-sleigh img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 20px rgb(16 28 24 / .24));
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .xmas-sleigh img {
+  filter: drop-shadow(0 14px 24px rgb(0 0 0 / .62)) drop-shadow(0 0 18px rgb(255 215 120 / .24));
+}
+
+/* 空投降落伞礼盒 */
+.xmas-airdrop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 8%;
+  will-change: transform, opacity;
+  z-index: 67;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xmas-airdrop-chute {
+  display: block;
+  width: 54px;
+  height: 36px;
+  margin: 0 auto -6px;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / .16));
+}
+
+.xmas-airdrop-box {
+  display: block;
+  width: 44px;
+  height: 48px;
+  margin: 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgb(40 16 18 / .30));
+  transition: transform .3s cubic-bezier(.22, 1.48, .36, 1);
+}
+
+.xmas-airdrop:hover .xmas-airdrop-box {
+  transform: scale(1.12);
+}
+
+.xmas-airdrop-tag {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(176 42 46 / .92);
+  color: #fff8ed;
+  font-size: 10px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgb(0 0 0 / .22);
+}
+
+/* ===== 6. 全屏 Canvas 物理彩屑与星尘粒子层 ===== */
+.xmas-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 98;
+}
+
+/* ===== 7. 沉浸式 3D 圣诞盲盒拆盒弹窗 ===== */
+.xmas-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(12 20 17 / .56);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+
+.xmas-modal.is-open {
+  opacity: 1;
+}
+
+.xmas-modal-card {
+  position: relative;
+  width: min(410px, 100%);
+  padding: 26px 24px 22px;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 224 148 / .24), transparent 58%),
+    linear-gradient(170deg, #fffdf8 0%, #f5f7f2 100%);
+  border: 1px solid rgb(186 156 102 / .32);
+  box-shadow: 0 32px 72px -18px rgb(8 18 14 / .48), inset 0 1px 0 #fff;
+  color: #1e3329;
+  text-align: center;
+  transform: translateY(18px) scale(.92);
+  transition: transform .52s cubic-bezier(.22, 1.32, .36, 1);
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .xmas-modal-card {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 206 106 / .18), transparent 56%),
+    linear-gradient(170deg, #17211d 0%, #101715 100%);
+  border-color: rgb(236 198 118 / .24);
+  box-shadow: 0 36px 84px -16px rgb(0 0 0 / .78), inset 0 1px 0 rgb(255 255 255 / .10);
+  color: #e6efe9;
+}
+
+.xmas-modal.is-open .xmas-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.xmas-modal-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgb(42 64 52 / .08);
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, transform .25s cubic-bezier(.22, 1.4, .36, 1);
+}
+
+html[data-theme="dark"] .xmas-modal-close {
+  background: rgb(255 255 255 / .08);
+}
+
+.xmas-modal-close:hover {
+  background: rgb(42 64 52 / .16);
+  transform: rotate(90deg);
+}
+
+.xmas-stage {
+  position: relative;
+  height: 196px;
+  display: grid;
+  place-items: center;
+  margin: 4px 0 10px;
+}
+
+.xmas-stage-glow {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--rarity-glow, rgb(255 212 118 / .48)) 0%, transparent 68%);
+  opacity: .55;
+  transition: transform .55s cubic-bezier(.22, 1.3, .36, 1), opacity .4s;
+}
+
+.xmas-stage.is-shaking .xmas-stage-glow {
+  transform: scale(1.25);
+  opacity: .95;
+}
+
+.xmas-stage.is-revealed .xmas-stage-glow {
+  transform: scale(1.42);
+  opacity: .75;
+}
+
+.xmas-unbox-gift {
+  position: relative;
+  width: 148px;
+  height: 162px;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 18px 26px rgb(40 16 18 / .34));
+  transform-origin: 50% 88%;
+}
+
+.xmas-stage.is-shaking .xmas-unbox-gift {
+  animation: xmas-box-shake .52s cubic-bezier(.36, .07, .19, .97) forwards;
+}
+
+@keyframes xmas-box-shake {
+  0%   { transform: scale(1, 1) rotate(0deg); }
+  18%  { transform: scale(1.13, .86) translateY(8px) rotate(0deg); }
+  34%  { transform: scale(.94, 1.07) translateY(-4px) rotate(-9deg); }
+  50%  { transform: scale(1.06, .93) translateY(2px) rotate(9deg); }
+  66%  { transform: scale(.95, 1.08) translateY(-6px) rotate(-7deg); }
+  82%  { transform: scale(1.14, .88) translateY(5px) rotate(5deg); }
+  100% { transform: scale(1.28, 1.28) translateY(-18px); opacity: 0; }
+}
+
+.xmas-doll-wrap {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(28px) scale(.42);
+}
+
+.xmas-stage.is-revealed .xmas-doll-wrap {
+  animation: xmas-doll-pop .68s cubic-bezier(.22, 1.38, .36, 1) forwards;
+}
+
+@keyframes xmas-doll-pop {
+  0%   { opacity: 0; transform: translateY(32px) scale(.38) rotate(-8deg); }
+  62%  { opacity: 1; transform: translateY(-8px) scale(1.06) rotate(3deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+.xmas-doll-img {
+  width: 176px;
+  height: 186px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 18px 26px rgb(16 30 24 / .30));
+  animation: xmas-doll-float 3.4s ease-in-out infinite;
+}
+
+html[data-theme="dark"] .xmas-doll-img {
+  filter: drop-shadow(0 20px 30px rgb(0 0 0 / .68)) drop-shadow(0 0 24px var(--rarity-glow, rgb(255 215 120 / .24)));
+}
+
+@keyframes xmas-doll-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.xmas-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  margin-bottom: 6px;
+}
+
+.xmas-rarity--ssr {
+  background: linear-gradient(120deg, #b83232, #d89b32);
+  color: #fffaf0;
+  box-shadow: 0 4px 14px rgb(216 155 50 / .42);
+}
+
+.xmas-rarity--sr {
+  background: rgb(212 158 58 / .18);
+  color: #966414;
+  border: 1px solid rgb(212 158 58 / .42);
+}
+
+html[data-theme="dark"] .xmas-rarity--sr {
+  color: #f4cf7a;
+}
+
+.xmas-rarity--r {
+  background: rgb(58 106 84 / .14);
+  color: #2f614c;
+  border: 1px solid rgb(58 106 84 / .28);
+}
+
+html[data-theme="dark"] .xmas-rarity--r {
+  color: #97ccb1;
+}
+
+.xmas-doll-title {
+  margin: 0 0 4px;
+  font-size: 21px;
+  font-weight: 640;
+  letter-spacing: -.01em;
+}
+
+.xmas-doll-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--muted, #5c7065);
+}
+
+.xmas-wish-box {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(62 96 78 / .06);
+  border: 1px solid rgb(62 96 78 / .12);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: inherit;
+}
+
+html[data-theme="dark"] .xmas-wish-box {
+  background: rgb(255 255 255 / .045);
+  border-color: rgb(255 255 255 / .09);
+}
+
+.xmas-shelf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.xmas-shelf-slot {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgb(52 78 65 / .06);
+  border: 1px solid rgb(52 78 65 / .12);
+  padding: 4px;
+  transition: transform .25s ease, border-color .25s ease;
+}
+
+html[data-theme="dark"] .xmas-shelf-slot {
+  background: rgb(255 255 255 / .04);
+  border-color: rgb(255 255 255 / .09);
+}
+
+.xmas-shelf-slot.is-current {
+  border-color: #d9a03b;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px rgb(217 160 59 / .22);
+}
+
+.xmas-shelf-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.xmas-shelf-slot.is-locked img {
+  filter: brightness(0) opacity(.18);
+}
+
+html[data-theme="dark"] .xmas-shelf-slot.is-locked img {
+  filter: brightness(0) invert(1) opacity(.16);
+}
+
+.xmas-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.xmas-btn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgb(62 96 78 / .24);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: transform .22s cubic-bezier(.22, 1.4, .36, 1), background .2s, border-color .2s;
+}
+
+.xmas-btn:hover {
+  transform: translateY(-1px);
+  background: rgb(62 96 78 / .08);
+}
+
+.xmas-btn--primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #b83737, #d2623a);
+  color: #fffaf2;
+  box-shadow: 0 8px 20px -8px rgb(184 55 55 / .62);
+}
+
+.xmas-btn--primary:hover {
+  background: linear-gradient(135deg, #c63d3d, #de6b40);
+}
+
+/* ===== 响应式与减弱动态适配 ===== */
+@media (max-width: 760px) {
+  .xmas-corner {
+    right: 12px;
+    bottom: 14px;
+  }
+  .xmas-tree-btn {
+    width: 62px;
+    height: 94px;
+  }
+  .xmas-gift-drop {
+    width: 42px;
+    height: 46px;
+  }
+  .xmas-sleigh {
+    width: 122px;
+  }
+  .xmas-garland {
+    height: 18px;
+  }
+  .xmas-hat {
+    width: 18px;
+    height: 15px;
+    left: -6px;
+    top: -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb::after,
+  .xmas-tree-lights i,
+  .xmas-gift-drop::before,
+  .xmas-gift-drop.is-idle,
+  .xmas-doll-img {
+    animation: none !important;
+  }
+  .xmas-sky-layer,
+  .xmas-fx-canvas {
+    display: none;
+  }
+}

@@ -1375,10 +1375,42 @@ export function initSnow() {
     themeDim = e.detail?.theme === 'dark' ? 0.8 : 1;
   };
 
+  const onXmasBurst = e => {
+    if (!booted || reduced.matches) return;
+    const sx = Number(e.detail?.x);
+    const sy = Number(e.detail?.y);
+    if (!Number.isFinite(sx) || !Number.isFinite(sy)) return;
+    const strength = clamp(Number(e.detail?.strength) || 1, 0.5, 2.0);
+    const localY = sy - canvasTop;
+    const baseZ = 5.4;
+    const pxPerUnit = (ch * 0.5) / (baseZ * FOV_TAN);
+    const count = Math.round(22 * strength);
+    for (let i = 0; i < count && shedDrops.length < 360; i++) {
+      const a = rand(0, TAU);
+      const spd = rand(0.25, 1.35) * strength;
+      shedDrops.push({
+        wx: (sx + rand(-18, 18) - vw * 0.5) / pxPerUnit,
+        wy: (ch * 0.5 - (localY + rand(-14, 14))) / pxPerUnit,
+        z: baseZ + rand(-1.5, 1.8),
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd * 0.75 + rand(0.35, 1.05),
+        vz: rand(-0.4, 0.4),
+        gravity: rand(1.1, 2.2),
+        drag: rand(2.2, 3.6),
+        sizePx: rand(2.2, 5.2),
+        alpha: rand(0.55, 0.92),
+        age: 0,
+        life: rand(1.1, 2.1),
+      });
+    }
+    startLoop();
+  };
+
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('belate:layout', queueScan);
   document.addEventListener('belate:card-bounce', onCardBounce);
   document.addEventListener('belate:theme', onThemeChange);
+  document.addEventListener('belate:xmas-burst', onXmasBurst);
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -1457,6 +1489,7 @@ export function initSnow() {
       document.removeEventListener('belate:layout', queueScan);
       document.removeEventListener('belate:card-bounce', onCardBounce);
       document.removeEventListener('belate:theme', onThemeChange);
+      document.removeEventListener('belate:xmas-burst', onXmasBurst);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerdown', onPointerDown);

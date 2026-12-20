@@ -16,6 +16,7 @@ import { mountAbout } from './about.js';
 import { mountFeedback } from './feedback.js';
 import { initSnow } from './snow.js';
 import { initTheme, settleThemeTransition } from './theme.js';
+import { initChristmas } from './christmas.js';
 import { trackRoute } from './telemetry.js';
 import './visits.js';
 
@@ -904,6 +905,7 @@ initGlass();
 initTheme();
 initInteractions();
 const snow = initSnow();
+initChristmas();
 initSiteSearch();
 
 // 页首名字：Belate. ⇄ 胡勃阳.，立方体翻面；不再作为回首页链接（首页由导航“摘要”负责）。
