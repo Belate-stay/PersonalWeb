@@ -20,9 +20,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 export function mountWaterStage(element, { photo, index = 0, onSwipe, onReady, onFrame } = {}) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const names = ['photography', 'freechat', 'codex-continue', 'wzti'];
+  const names = ['photography', 'freechat', 'codex-continue', 'wzti', 'claudepet', 'merrychristmas'];
   let disposed = false, visible = true, frame = 0, last = 0;
-  let current = Math.max(0, Math.min(3, index)), blend = 1;
+  let current = Math.max(0, Math.min(names.length - 1, index)), blend = 1;
   let startOpacity = names.map((_, i) => i === current ? 1 : 0);
   let progress = 0, targetProgress = 0, progressSet = false, width = 1, height = 1, down = null;
   let compactAt = 1;
@@ -124,7 +124,7 @@ export function mountWaterStage(element, { photo, index = 0, onSwipe, onReady, o
     width = Math.max(1, element.clientWidth); height = Math.max(1, element.clientHeight); draw();
   }
   listen(element, 'pointerdown', event => {
-    if (!event.isPrimary || event.button > 0 || event.target.closest('button,a,input,textarea,select,label,[contenteditable]')) return;
+    if (!event.isPrimary || event.button > 0 || event.target.closest('button,a,input,textarea,select,label,[contenteditable],[data-cp-interactive],[data-mc-interactive]')) return;
     // 桌面全幅照片态不抢拖拽；手机没有 hover，左右滑换场景要能直接用。
     if (current === 0 && targetProgress === 0 && event.pointerType !== 'touch') return;
     down = { x: event.clientX, y: event.clientY, id: event.pointerId };

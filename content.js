@@ -119,7 +119,88 @@ export const projects = {
     ],
     gallery: [['wzti-home.webp', 'WZTI 标准版公开首页']],
     caption: '三道题的小测，按原版计分，答完得到一个人格和随机英雄。完整 36 题去 WZTI 官网。',
-    sources: [['GitHub发布页', 'https://github.com/Belate-stay/WZTI'], ['WZTI官网', 'https://belate-stay.github.io/WZTI/']], next: 'freechat',
+    sources: [['GitHub发布页', 'https://github.com/Belate-stay/WZTI'], ['WZTI官网', 'https://belate-stay.github.io/WZTI/']], next: 'claudepet',
+  },
+  claudepet: {
+    name: 'ClaudePet', logo: 'project-claudepet-logo.svg', category: 'Claude Code 桌面宠物', platform: 'Windows 10/11',
+    headline: '把 Claude Code 从终端请到桌面上。',
+    summary: '实时看屏、漫画气泡对话、语音交互、多 Agent 管家与桌宠养成，纯 PowerShell + WPF 零编译运行。',
+    cover: 'claudepet-cover.webp', theme: 'coral',
+    url: 'https://github.com/Belate-stay/ClaudePet/releases', repo: 'https://github.com/Belate-stay/ClaudePet',
+    facts: [['当前版本', 'v0.23.2'], ['运行环境', 'Windows 10/11 · PowerShell 5.1'], ['安装渠道', 'Claude Code 插件 / npm / pip / Release']],
+    intro: 'ClaudePet 是专为 Claude Code 打造的 Windows 桌面伙伴与多 Agent 管家。它常驻托盘、蹲在桌面上，能按场景实时看屏（画面未变零 Token 跳过），用无边框漫画气泡与你对话，一键把会话交回终端接力，还能把复杂任务派给后台并行的独立 Agent。',
+    verification: '依据本地源码 v0.23.2（runtime/bubble.ps1、run-backend.ps1、capture.ps1、voice-service.ps1、agent-worker.ps1）核对。本站使用纯前端还原桌宠物理拖拽、贴边偷看、12 套衣橱、投喂互动、漫画气泡与多 Agent 看板体验。',
+    timeline: [
+      ['2026.11', '插件与桌面雏形', '以纯 PowerShell 5.1 + WPF 实现透明桌宠、漫画气泡与本地像素差分看屏，无需编译 exe。'],
+      ['2026.12', 'v0.23.2', '补齐多 Agent 后台管家（2–4 并行）、12 套衣橱与 12 种美食时光分养成、语音交互、快捷工具与四大分发渠道。'],
+    ],
+    sections: [
+      { id: 'vision', title: '实时看屏：本地像素差分与场景识别', paragraphs: [
+        '本地看门脚本（capture.ps1）按前台进程自动识别游戏、追剧、工作学习与会议场景，并切换截帧节奏。每次截帧先缩放到 32×18 灰度图做像素差分，画面未变化时直接跳过，不消耗任何 Token。',
+        '检测到腾讯会议、Teams、Zoom 或全屏 PPT 放映时自动进入勿扰；需要看清文字或代码细节时，可随时按 Ctrl+Alt+S 框选高清截图识屏。',
+      ] },
+      { id: 'bubble', title: '漫画气泡、聊天抽屉与终端无缝接力', paragraphs: [
+        '桌宠默认以无边框暖色漫画气泡呈现回复，带四向自适应尾巴与弹簧入场动画，悬停气泡自动保持不消失，也支持轻盈的「歌词」浮字样式。',
+        '它不是孤立的聊天窗口，而是与 Claude Code 共享同一个 claude 会话：抽屉内联展示思考与工具调用进度，点击 >_ 或输入 /handoff 即可把当前对话直接交回终端继续。',
+      ] },
+      { id: 'agents', title: '多 Agent 管家：并行派单不阻塞主聊天', paragraphs: [
+        '遇到复杂编码、代码审查或长研究任务时，桌宠会自动或按指令通过 agent-worker.ps1 派发 2–4 个后台独立 Claude Agent 并行执行，并带目录锁避免并发冲突。',
+        '打开任务看板可以实时查看各 Agent 进度、随时通过桌宠转达修改意见或中止，也能一键跳入终端接管。',
+      ], steps: [['主聊天秒回', '桌宠继续陪伴或对话，不被耗时任务卡住。'], ['后台并行执行', '独立子 Agent 静默在后台读写代码、检索与跑测试。'], ['完成冒泡播报', '任务结束后气泡弹出摘要，点击 >_ 直接进终端复核。']] },
+      { id: 'companion', title: '桌宠物理互动、12 套衣橱与美食养成', paragraphs: [
+        '30fps 矢量绘制的珊瑚小人支持左键随机卖萌（音符摇摆、害羞冒泡、大跳）、拖拽悬空倾斜与贴边磁吸偷看，深夜还会乖乖打盹冒 zZz。',
+        '在线陪伴每 1 分钟累计 1 时光分，可在双页衣橱中试穿与解锁 12 套多部位服装（从绅士礼帽、软萌猫耳到传说高达的双光翼与光剑），也能兑换 12 种带专属动画特效的零食，动态影响心情与饱食度。',
+      ] },
+      { id: 'tools', title: '语音交互、快捷工具与零编译安装', paragraphs: [
+        '内置 Windows 原生 TTS 播报与按住热键的离线中文语音输入（播报时自动防回声），同时支持系统音频内录理解。快捷工具面板可读取剪贴板或当前屏幕，一键完成翻译、总结、解释、润色、查错、提取与 25 分钟番茄钟。',
+        '支持 Claude Code 插件（/plugin marketplace add Belate-stay/ClaudePet）、GitHub Release 一行 PowerShell 安装、npm（@belate/claudepet）与 PyPI（claudepet）四种方式，无需管理员权限与自研 exe。',
+      ] },
+    ],
+    gallery: [['claudepet-cover.webp', 'ClaudePet 桌面伙伴全景预览']],
+    caption: '可以直接动手玩的桌宠体验台：点它卖萌、拖到屏幕边缘偷看、一键换装试穿、投喂零食、发消息聊两句，或直接派一个后台子 Agent。',
+    sources: [['GitHub发布页', 'https://github.com/Belate-stay/ClaudePet/releases'], ['源码与使用指引', 'https://github.com/Belate-stay/ClaudePet']], next: 'merrychristmas',
+  },
+  merrychristmas: {
+    name: 'MerryChristmas', logo: 'project-merrychristmas-logo.svg', category: '3D 交互圣诞浮空岛', platform: 'Web 3D',
+    headline: '手提一盏孤烛，点亮整座圣夜浮空群屿。',
+    summary: '在暗夜雪岛中寻光、掘钥、驾虚空船渡星海；点亮全部浮空岛符石后，命运的齿轮开始转动，烟花中响起 Merry Christmas。',
+    cover: 'merrychristmas-cover.webp', theme: 'noctis',
+    url: 'https://belate-stay.github.io/MerryChristmas/', repo: 'https://github.com/Belate-stay/MerryChristmas',
+    facts: [['渲染引擎', 'Three.js WebGL'], ['交付形态', '单文件离线 HTML'], ['定制礼赠', '专属刻字 · 双密码宝箱']],
+    intro: 'MerryChristmas（NOCTIS NOEL · 命运圣夜浮屿）是一座可以在浏览器里自由探索的 3D 圣诞浮空小岛。全屏零常驻按钮，你操控小人提着门前唯一的一盏微光蜡烛出发，在风雪中逐步唤醒圣诞树、浮空群岛与命运齿轮，最后推开温暖小屋的门，在炉火与星空祝福里入眠。',
+    verification: '依据公开源码 MerryChristmas_Template_xxx.html 与 1080P60 实机宣传片核对。本站提供实机影片分段预览与章节直跳，完整 3D 交互体验可直达线上圣诞岛游玩。',
+    timeline: [
+      ['2026.12.25', 'v1.0 圣诞夜发布', 'NOCTIS NOEL 3D 圣诞浮空岛上线 GitHub Pages，同步开源 MIT 单文件可定制礼赠模板与 1080P60 宣传片。'],
+    ],
+    sections: [
+      { id: 'world', title: '世界观与氛围：零 HUD 的纯 3D 冬夜浮屿', paragraphs: [
+        '进入页面后，幕布缓缓散开，视野里没有任何常驻菜单栏或按钮遮挡，只剩深沉夜色、缓缓飘落的雪花，以及木屋门前唯一亮着的那一盏微光蜡烛。',
+        '场景基于 Three.js 构建并全量内联在单个离线 HTML 文件中：主岛中央矗立着尚未点亮的巨型圣诞树与圣夜法阵，外围环绕着四座漂浮在星海中的符石小岛，以及沉睡在黑暗里的巨大金色命运星轮。',
+      ] },
+      { id: 'controls', title: '自由操控与光边引导：不靠说明书也能玩懂', paragraphs: [
+        '左键点击地面或建筑，小人会自动绕开障碍前往目的地（途中随时点新位置即可改道）；按住左键拖拽可 360° 自由环绕镜头，滚轮或双指缩放可拉近细看雪粒与屋檐。',
+        '所有可互动物品——蜡烛、宝箱、冻雪、雪橇、虚空船、符石、木门与屋内家具——在指针掠过时都会泛起一圈微光提示，配合画面底部的轻声叙事字幕与左上角极简道具栏，整段探索像看一部可以自己走路的短片。',
+      ] },
+      { id: 'journey', title: '从孤烛到群岛齐明：完整探索旅程', paragraphs: [
+        '整座圣诞岛被设计成一条起承转合分明的冬夜故事线，从孤寂微光一路走向盛大绽放，再收束于温暖的室内灯火。',
+      ], steps: [
+        ['拾烛启程与树边宝箱', '拾起门前微光蜡烛照亮身周雪地，打开树边符文宝箱拿到小雪铲（可坐雪橇在雪地滑行）。'],
+        ['冻雪掘钥与驾舟渡星海', '用小雪铲层层挖开雪地上的刻字冻土，拾起嵌星古钥解开码头虚空船，依次航向四座浮空小岛点亮符石。'],
+        ['圣夜法阵与命运齿轮', '虚空船自动返航主岛后激活圣诞法阵：巨型金色命运齿轮开始转动，圣诞树与整座群岛齐明，五彩礼花与专属星尘字在夜空绽放。'],
+        ['暴雪逼近与归屋晚安', '礼花落幕后暴雪骤紧，打开屋后宝箱取得黄铜钥匙推开家门，啪嗒一声点亮满屋灯光与壁炉，坐沙发小憩或上二楼被窝触发专属晚安结局。'],
+      ] },
+      { id: 'cinema', title: '电影级光影、运镜与声画细节', paragraphs: [
+        '点亮瞬间的 LUMOS MAXIMA 觉醒采用 HDR 滤色光幕叠加上升运镜与多色粒子礼花，将暗夜低照度与群岛齐明的暖光反差拉满；随后暴雪来袭时，视野边缘还会逐渐爬上冰霜质感并触发紧迫风雪音效。',
+        '回到两层木屋后，进门前小人会先把蜡烛轻轻放在门口；点亮室内灯光、坐在壁炉旁的红沙发上、或者沿木梯走上二楼钻进被窝，镜头与光影都会自然衔接。',
+      ] },
+      { id: 'gift', title: '一人一岛：单文件专属礼赠定制', paragraphs: [
+        '项目开源了完整的单文件模板 MerryChristmas_Template_xxx.html 与专属修改提示词。只需修改文件顶部的 window.GIFT_CONFIG 配置，就能把收礼人名字（同步到雪地刻字、星空星尘礼花与结尾手写祝福）、虚空船帆布印记、命运齿轮缩写铭文，以及两个宝箱的专属数字密码一键写入。',
+        '修改后的单文件不依赖外部服务器，发给朋友后双击浏览器即可离线打开，是一份能真正“走进去玩一遍”的圣诞礼物。',
+      ] },
+    ],
+    gallery: [['merrychristmas-cover.webp', '圣夜群岛齐明与命运齿轮五彩礼花']],
+    caption: '1080P60 实机宣传片预览，支持章节直跳、开关声音与全屏观看；想亲自操控小人点亮岛屿，可直接打开线上 3D 圣诞岛。',
+    sources: [['GitHub 开源仓库', 'https://github.com/Belate-stay/MerryChristmas'], ['圣诞岛在线体验', 'https://belate-stay.github.io/MerryChristmas/']], next: 'freechat',
   },
 };
 

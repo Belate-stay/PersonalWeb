@@ -9,7 +9,7 @@ import { mountWorkDemonstration, workDemonstration } from './work-demonstrations
 import { homeAlbumView, mountHomeAlbum } from './photography.js';
 import { swipeButton, wiseButton } from './uiverse-buttons.js';
 
-const ids = ['freechat', 'codex-continue', 'wzti'];
+const ids = ['freechat', 'codex-continue', 'wzti', 'claudepet', 'merrychristmas'];
 const scenes = ['photography', ...ids];
 const photoAsset = 'photo-bicycle-2200.webp';
 function homeIcon() { return `<span class="choice-home">${icon('home', { size: 26 })}</span>`; }
@@ -29,6 +29,16 @@ const features = {
     ['对局情境题', '全卷 36 道四选一。桌面可定位漏答，手机可返回上一题。'],
     ['八维与人格', '按八维分数和标签判定人格，共 13 种，含两种隐藏类型。'],
     ['英雄与图鉴', '用人格和得分最高的职业倾向匹配英雄，查看解析。'],
+  ],
+  claudepet: [
+    ['看屏与气泡', '按游戏、追剧、工作、会议自动切换节拍；本地像素差分过滤，画面未变零 Token 跳过，气泡对话可一键交回终端。'],
+    ['多 Agent 管家', '复杂编码与长研究自动派给后台 2–4 个独立 Claude Agent 并行执行，看板实时追踪进度，主聊天秒回不阻塞。'],
+    ['衣橱与养成', '12 套多部位服装与 12 种美食特效，在线陪伴每分钟累计 1 时光分，支持实时试穿、投喂、语音与深夜打盹。'],
+  ],
+  merrychristmas: [
+    ['实机影片', '1080P60 完整实机宣传片，从门前孤烛一路看到命运齿轮转动、礼花绽放与推门归屋；支持章节跳转与开启声音。'],
+    ['群岛探索', '点击雪地自动寻路、360° 自由环绕与微光边界提示；拾蜡烛、挖冻雪、乘雪橇、驾虚空船依次点亮四座浮空群岛。'],
+    ['齿轮与礼花', '四岛齐明唤醒圣夜法阵，巨型命运齿轮转动、五彩礼花与专属星空刻字升空，随后在暴雪中归屋触发晚安结局。'],
   ],
 };
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -65,6 +75,8 @@ function workPanel(id, feature = 0, closed = false) {
 const previewCopy = {
   freechat: ['先聊几句。也可以从一个角色开始。', '用内置 DeepSeek-V4.1-Flash 开始标准对话，或切到拟人模式，设定角色后继续聊。'],
   wzti: ['答三题，看看你的峡谷打法。', '题目从原版题库抽取。人格按答案归类，英雄从英雄池随机抽取。'],
+  claudepet: ['戳戳它，或者拖到屏幕边缘试试。', '纯前端还原 ClaudePet 桌面交互：物理拖拽偷看、实时换装、投喂特效、漫画气泡与子 Agent 派单。'],
+  merrychristmas: ['一盏孤烛，点亮整座圣夜浮空岛。', '先在这里看一遍 1080P60 实机宣传片，也可以直接点击按钮前往线上 3D 圣诞岛亲自探索。'],
 };
 
 function studioCopyScene(id) {
@@ -135,7 +147,7 @@ export function homeMarkup() {
           <div class="project-switch-group project-switch-home frosted-glass">
             <button role="tab" class="project-choice" id="project-choice-photography" data-project-choice="photography" aria-label="首页" tabindex="0" aria-selected="true" aria-controls="studio-preview">${homeIcon()}<span><strong><span class="choice-long">首页</span><span class="choice-short">首页</span></strong><small>我的摄影</small></span></button>
           </div>
-          <div class="project-switch-group project-switch-projects frosted-glass">${ids.map(id => `<button role="tab" class="project-choice" id="project-choice-${id}" data-project-choice="${id}" aria-label="${projects[id].name}" tabindex="-1" aria-selected="false" aria-controls="studio-preview">${projectLogo(id, true)}<span><strong><span class="choice-long">${projects[id].name}</span><span class="choice-short">${id === 'codex-continue' ? 'Codex' : projects[id].name}</span></strong><small>${projects[id].platform}</small></span></button>`).join('')}</div>
+          <div class="project-switch-group project-switch-projects frosted-glass">${ids.map(id => `<button role="tab" class="project-choice" id="project-choice-${id}" data-project-choice="${id}" aria-label="${projects[id].name}" tabindex="-1" aria-selected="false" aria-controls="studio-preview">${projectLogo(id, true)}<span><strong><span class="choice-long">${projects[id].name}</span><span class="choice-short">${id === 'codex-continue' ? 'Codex' : id === 'merrychristmas' ? '圣诞岛' : projects[id].name}</span></strong><small>${projects[id].platform}</small></span></button>`).join('')}</div>
         </div>
       </div>
     </section></div></div>
@@ -327,7 +339,8 @@ export function mountHome(root, { enter = true } = {}) {
     const featureButton = event.target.closest('[data-feature]');
     if (featureButton && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (feature + (event.key === 'ArrowRight' ? 1 : 2)) % 3;
+      const total = features[ids[current]].length;
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? total - 1 : (feature + (event.key === 'ArrowRight' ? 1 : total - 1)) % total;
       const button = root.querySelector(`[data-feature="${next}"]`);
       button.click(); button.focus({ preventScroll: true }); return;
     }

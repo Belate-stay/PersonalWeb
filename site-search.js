@@ -97,7 +97,7 @@ const rawPages = [
     summary: '计算机专业学生，AI 协作、作品与日常影像。',
     category: '关于',
     href: '#/about',
-    body: '胡勃阳 Hello, I\'m Belate 从我需要到我来做一个 AI 协作 Vibe Coding FreeChat Codex-Continue WZTI CSDN GitHub 摄影 剪影 爱好 愿景 智能体 社交',
+    body: '胡勃阳 Hello, I\'m Belate 从我需要到我来做一个 AI 协作 Vibe Coding FreeChat Codex-Continue WZTI ClaudePet MerryChristmas 圣诞岛 CSDN GitHub 摄影 剪影 爱好 愿景 智能体 社交',
   },
   // 关于页的页内区块：href 的 ?focus= 由路由解析，点击后滚到对应位置（折叠图组会自动展开）。
   { title: '杨超越', summary: '个人介绍、早年经历、代表作与微博链接。', category: '爱好', href: '#/about/yang-chaoyue', body: stripHtml(idolView('yang-chaoyue')) },
@@ -113,7 +113,7 @@ const rawPages = [
   { title: '小米', summary: 'HyperOS、智能全屋、小米汽车与小米社区。', category: '关于', href: '#/about/xiaomi', logo: 'xiaomi-logo.svg', body: stripHtml(visionView('xiaomi')) },
   { title: '智能体', summary: 'Codex、Claude Code、DeepSeek Harness、Pi、MiMo Desktop 与 Google Antigravity。', category: '关于', href: '#/about?focus=agents' },
   ...agentEntries,
-  { title: '社交与微信二维码', summary: '扫码加 Belate 的微信，也欢迎聊聊项目与摄影。', category: '关于', href: '#/about?focus=social', body: 'FreeChat Codex-Continue WZTI 摄影爱好者 Vibe Coding 王者 端瓦 村村月芽 微信' },
+  { title: '社交与微信二维码', summary: '扫码加 Belate 的微信，也欢迎聊聊项目与摄影。', category: '关于', href: '#/about?focus=social', body: 'FreeChat Codex-Continue WZTI ClaudePet MerryChristmas 摄影爱好者 Vibe Coding 王者 端瓦 村村月芽 微信' },
   { title: '第三方地址与开源许可', summary: '站点引用的平台、AI 工具、模型与开源许可清单。', category: '关于', href: '#/third-party', body: thirdPartyBody },
 ];
 

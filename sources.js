@@ -137,6 +137,22 @@ export const licenseGroups = [
     items: [],
   },
   {
+    title: 'ClaudePet',
+    note: '纯 Windows PowerShell 5.1 + WPF 桌面伙伴，无需自研 exe 与编译。',
+    items: [
+      { name: 'FFmpeg', license: 'LGPL / GPL', url: 'https://ffmpeg.org/' },
+      { name: '霞鹜文楷 LXGW WenKai Lite', license: 'OFL-1.1', url: 'https://github.com/lxgw/LxgwWenKai' },
+    ],
+  },
+  {
+    title: 'MerryChristmas',
+    note: '单文件离线 3D 交互圣诞浮空岛（NOCTIS NOEL），MIT 开源礼赠模板。',
+    items: [
+      { name: 'Three.js', license: 'MIT', url: 'https://github.com/mrdoob/three.js' },
+      { name: 'Cinzel / Great Vibes / Ma Shan Zheng / Noto Serif SC', license: 'OFL-1.1', url: 'https://fonts.google.com/' },
+    ],
+  },
+  {
     title: '个人网站 · 交互组件',
     note: 'Uiverse 社区按钮组件（MIT，保留原作者链接）与 Simple Icons（CC0）。',
     items: [

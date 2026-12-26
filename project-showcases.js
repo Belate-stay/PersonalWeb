@@ -1,4 +1,6 @@
 import { projects, projectLogo } from './content.js';
+import { claudePetMarkup, mountClaudePet } from './claudepet-demo.js';
+import { merryChristmasMarkup, mountMerryChristmas } from './merrychristmas-demo.js';
 import { wiseButton } from './uiverse-buttons.js';
 import { animate } from './vendor/motion.js';
 
@@ -8,6 +10,8 @@ const externals = {
   freechat: ['https://freechater.com/chat/', '前往 FreeChat 官网'],
   'codex-continue': [projects['codex-continue'].url, '下载 Codex-Continue'],
   wzti: [projects.wzti.url, '前往 WZTI 官网'],
+  claudepet: [projects.claudepet.url, '下载 ClaudePet'],
+  merrychristmas: [projects.merrychristmas.url, '前往圣诞岛游玩'],
 };
 
 function actions(id) {
@@ -187,8 +191,20 @@ function wzti() {
     <section class="quick-quiz" data-quick-quiz aria-label="WZTI 三题速测" aria-busy="true"><p role="status">正在抽题…</p></section>`;
 }
 
+function claudepet() {
+  return `${header('claudepet', '桌面伙伴与多 Agent 管家')}
+    ${claudePetMarkup()}
+    ${footer('点击戳它卖萌、拖到左右边缘贴边偷看；也可实时换装、投喂、对话或派单后台子 Agent。')}`;
+}
+
+function merrychristmas() {
+  return `${header('merrychristmas', '3D 圣诞浮空岛')}
+    ${merryChristmasMarkup()}
+    ${footer('点击下方章节可直跳对应剧情画面；想亲自提烛探索与点亮命运齿轮，点击右上角即可直达线上 3D 圣诞岛。')}`;
+}
+
 export function projectShowcase(id) {
-  const render = { freechat, 'codex-continue': continuation, wzti }[id];
+  const render = { freechat, 'codex-continue': continuation, wzti, claudepet, merrychristmas }[id];
   return render ? `<div class="project-showcase project-showcase--${id}">${render()}</div>` : '';
 }
 
@@ -198,12 +214,16 @@ export function mountShowcases(root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const panel = id => root.querySelector(`.stage-project-panel[data-showcase="${id}"]`);
   const continuationPanel = panel('codex-continue');
+  const claudepetPanel = panel('claudepet');
+  const merryPanel = panel('merrychristmas');
   const chatHost = panel('freechat').querySelector('[data-showcase-chat-host]');
   const quiz = panel('wzti').querySelector('[data-quick-quiz]');
   let active = null;
   let entrance = null;
   let quizMounted = false;
   const continuation = mountContinuation(continuationPanel, { signal, enabled: () => active === 'codex-continue' });
+  const claudepetInstance = claudepetPanel ? mountClaudePet(claudepetPanel, { signal, enabled: () => active === 'claudepet' }) : null;
+  const merryInstance = merryPanel ? mountMerryChristmas(merryPanel, { signal, enabled: () => active === 'merrychristmas', autoplay: false }) : null;
 
   function reveal(element) {
     entrance?.stop();
@@ -258,7 +278,9 @@ export function mountShowcases(root) {
       active = id;
       if (id === 'freechat') mountChat();
       if (id === 'wzti') mountQuiz();
-      reveal(panel(id)?.querySelector('.sx-chat-host, .sx-flow, .quick-quiz'));
+      if (id === 'claudepet') requestAnimationFrame(() => claudepetInstance?.layoutPet());
+      merryInstance?.setActive(id === 'merrychristmas');
+      reveal(panel(id)?.querySelector('.sx-chat-host, .sx-flow, .quick-quiz, .cp-stage-layout, .mc-stage-layout'));
     },
     dispose() {
       entrance?.stop();

@@ -2,7 +2,7 @@ import { animate, motionValue } from './vendor/motion.js';
 
 export function projectFromURL(url) {
   const value = new URL(url).searchParams.get('project');
-  return value === 'freechat' || value === 'wzti' ? value : null;
+  return ['freechat', 'codex-continue', 'wzti', 'claudepet', 'merrychristmas'].includes(value) ? value : null;
 }
 
 export function shouldDismiss(distance, velocity, idleMilliseconds = 0) {

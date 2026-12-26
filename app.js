@@ -441,7 +441,7 @@ function renderRoute(next, { restore = false, source = null, initial = false, ta
   pageEffects(!spatial && !fromHeader, restore);
   syncMobileBackPill();
   if (next.type === 'project' && next.id === 'freechat') { mountFreeChat(generation); mountFeatureRec(generation); }
-  if (next.type === 'project' && (next.id === 'codex-continue' || next.id === 'wzti')) mountProjectDemo(generation);
+  if (next.type === 'project' && (next.id === 'codex-continue' || next.id === 'wzti' || next.id === 'claudepet' || next.id === 'merrychristmas')) mountProjectDemo(generation);
   if (next.focus && !restore) requestAnimationFrame(() => { if (generation === routeGeneration) scrollToFocus(next.focus); });
   if (spatial) document.documentElement.style.setProperty('--transition-top', `${Math.max(0, $('.site-header').getBoundingClientRect().bottom + 10 - main.getBoundingClientRect().top)}px`);
 }
@@ -1138,7 +1138,7 @@ document.addEventListener('pointerover', event => {
         warmedUrls.add('freechat');
         import('./freechat-demo.js').catch(() => {});
         import('./feature-rec-demo.js').catch(() => {});
-      } else if ((target.id === 'codex-continue' || target.id === 'wzti') && !warmedUrls.has('project-demos')) {
+      } else if ((target.id === 'codex-continue' || target.id === 'wzti' || target.id === 'claudepet' || target.id === 'merrychristmas') && !warmedUrls.has('project-demos')) {
         warmedUrls.add('project-demos');
         import('./project-live-demos.js').catch(() => {});
       }

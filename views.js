@@ -22,8 +22,10 @@ function projectTitle(id, name, tag = 'h1') {
 const external = (url, text) => `<a class="text-link" href="${url}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`;
 const parrotWords = {
   'GitHub发布页': ['GitHub', '发布页'],
+  'GitHub 开源仓库': ['GitHub', '开源仓库'],
   'FreeChat官网': ['FreeChat', '官网'],
   'WZTI官网': ['WZTI', '官网'],
+  '圣诞岛在线体验': ['圣诞岛', '在线体验'],
   '源码与使用指引': ['源码', '与', '使用指引'],
   '站内体验': ['站内', '体验'],
   '前往下载': ['前往', '下载'],
@@ -87,11 +89,11 @@ export function projectView(id) {
     : `<button class="case-cover ${p.theme} reading-surface" data-image="${asset(p.cover)}" data-caption="${p.name} · 真实项目界面" aria-label="放大 ${p.name} 项目界面">${image(p.cover, `${p.name} 真实界面`, 'project-image', true)}<span class="photo-plus" aria-hidden="true">＋</span></button>`;
   const tryProject = id === 'freechat'
     ? parrotButton('#freechat-preview', parrotWords['站内体验'], 'case-opening-link', '站内体验', ' data-section="freechat-preview"')
-    : parrotLink(p.url, id === 'codex-continue' ? '前往下载' : '体验作品', 'case-opening-link', ' target="_blank" rel="noopener noreferrer"');
+    : parrotLink(p.url, id === 'codex-continue' || id === 'claudepet' ? '前往下载' : '体验作品', 'case-opening-link', ' target="_blank" rel="noopener noreferrer"');
   // freechat：「实际效果演示」= App「新功能推荐！」导览页的实时复刻（feature-rec-demo.js），不留截图墙。
   const screens = id === 'freechat'
     ? '<div class="feature-rec-slot" data-feature-rec></div>'
-    : id === 'codex-continue' || id === 'wzti'
+    : id === 'codex-continue' || id === 'wzti' || id === 'claudepet' || id === 'merrychristmas'
       ? `<div class="detail-live-demo" data-project-demo="${id}"></div>`
       : `<div class="screenshot-gallery">${p.gallery.map(([f, t]) => `<figure><button data-image="${asset(f)}" data-caption="${t}" aria-label="放大：${t}">${image(f, t)}<span class="photo-plus" aria-hidden="true">＋</span></button><figcaption>${t}</figcaption></figure>`).join('')}</div>`;
   return `<article class="case-page ${p.theme}" data-project="${id}"><header class="case-header wrap"><div class="case-topline"><a href="#works" class="back-link">← 回到作品</a><nav class="case-switch" aria-label="切换项目"><span>其他项目</span>${switchLinks}</nav></div><p class="case-category">${p.category} · ${p.platform}</p><div class="project-titlebar">${projectLogo(id, true)}${projectTitle(id, p.name)}</div><p class="case-headline">${p.headline}</p><div class="case-opening"><p>${p.intro}</p><div>${tryProject}${parrotLink(p.repo, '查看源码', 'case-opening-link', ' target="_blank" rel="noopener noreferrer"')}</div></div></header>
@@ -196,7 +198,7 @@ function socialSection() {
   return `<h2 class="wrap about-social-title" id="social-title">社交</h2>
     <div class="about-social-zone wrap" id="social">
     <section class="about-social frosted-glass" aria-labelledby="social-title">
-      <div><p>FreeChat/Codex-Continue/WZTI 用户？<br>摄影爱好者？<br>Vibe Coding工程师？<br>程序员大佬？<br>村村月芽？<br>王者/端瓦玩家？<br>或者是纯交友？<br>都欢迎加我的微信！</p></div>
+      <div><p>FreeChat/Codex-Continue/WZTI/ClaudePet/MerryChristmas 用户？<br>摄影爱好者？<br>Vibe Coding工程师？<br>程序员大佬？<br>村村月芽？<br>王者/端瓦玩家？<br>或者是纯交友？<br>都欢迎加我的微信！</p></div>
       <figure>
         <button class="about-qr" type="button" aria-label="放大微信二维码" aria-haspopup="dialog" aria-expanded="false" aria-controls="image-dialog" data-image="${qr}" data-caption="微信扫一扫" data-qr-preview>
           <img src="${qr}" alt="Belate 的微信二维码" width="1280" height="1280" loading="lazy" decoding="async">
@@ -259,7 +261,7 @@ export function aboutView() {
         <div class="about-reading-title"><h2>从“我需要”，<br>到“我来做一个”。</h2></div>
         <div>
           <p>我对 AI 和产品体验保持好奇。很多尝试，都来自自己使用工具时遇到的小问题：能不能更自由地选择模型？角色的记忆和对话能不能更连贯？任务因为额度停下来之后，能不能自己接着走？</p>
-          <p>FreeChat、Codex-Continue 和 WZTI，是这些不同问题留下的作品。它们有各自的体量与完成程度，也都还在变化。</p>
+          <p>FreeChat、Codex-Continue、WZTI、ClaudePet 和 MerryChristmas，是这些不同问题留下的作品。它们有各自的体量与完成程度，也都还在变化。</p>
           <h3>AI 协作，是我的制作方式。</h3>
           <p>这些项目通过 Vibe Coding 与 AI 协作完成。我提出需求、选择方向、比较体验、检查结果，再回到细节里继续修改。我不想把这个过程包装成已经掌握一切的履历；能把问题说清楚，把结果验证清楚，本身就是学习。</p>
           <h3>也想给日常，留一点位置。</h3>
@@ -369,7 +371,7 @@ export function sourcesView() {
     </section>
     <section class="sources-block" aria-labelledby="open-source-licenses">
       <h2 id="open-source-licenses">开源许可</h2>
-      <p class="sources-note">FreeChat、Codex-Continue、WZTI 和这个网站用到的开源项目。谢谢这些作者愿意把代码和字体公开。</p>
+      <p class="sources-note">FreeChat、Codex-Continue、WZTI、ClaudePet、MerryChristmas 和这个网站用到的开源项目。谢谢这些作者愿意把代码和字体公开。</p>
       ${licenseGroups.map(group => `<div class="source-group">
         <h3 class="source-group-title">${escape(group.title)}</h3>
         ${group.note ? `<p class="source-group-note">${escape(group.note)}</p>` : ''}

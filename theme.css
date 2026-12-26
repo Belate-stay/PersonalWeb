@@ -543,3 +543,314 @@ html[data-theme="dark"] .fr-scene-glint {
 html[data-theme="dark"] .fr-wx-status-icons i {
   background: rgb(220 228 224 / .85);
 }
+
+/* ===== ClaudePet Dark Mode Overrides ===== */
+html[data-theme="dark"] .app-icon--claudepet {
+  background: #231a16;
+  border-color: rgb(225 142 110 / .24);
+}
+html[data-theme="dark"] #works [data-work-brand=claudepet] h3,
+html[data-theme="dark"] .project-title.project-title--claudepet {
+  color: #eb9373;
+}
+html[data-theme="dark"] #works [data-work-brand=claudepet] + .feature-tabs {
+  border-color: #3d2c25;
+  background: #1d1715;
+}
+html[data-theme="dark"] #works [data-work-brand=claudepet] + .feature-tabs .uiv-glider {
+  background: rgb(44 33 28 / .94);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(235 147 115 / .22);
+}
+html[data-theme="dark"] #works [data-work-brand=claudepet] + .feature-tabs button {
+  color: #bba498;
+}
+html[data-theme="dark"] #works [data-work-brand=claudepet] + .feature-tabs button[aria-selected=true] {
+  color: #f4b298;
+}
+html[data-theme="dark"] .case-cover.coral {
+  background: linear-gradient(155deg, #211916, #181311);
+}
+html[data-theme="dark"] .work-demonstration[data-demo-theme=claudepet] {
+  --demo-accent: #eb9373;
+  --demo-wash: #241c18;
+  --demo-line: #3a2d27;
+  --demo-paper: #171312;
+  --demo-ink: #efe4dc;
+  --demo-muted: #b49f93;
+}
+html[data-theme="dark"] .demo-cp-screen,
+html[data-theme="dark"] .demo-cp-handoff-bar,
+html[data-theme="dark"] .demo-cp-voice-bar,
+html[data-theme="dark"] .demo-cp-tool-grid span,
+html[data-theme="dark"] .demo-cp-agent-list li,
+html[data-theme="dark"] .demo-cp-wcard,
+html[data-theme="dark"] .demo-cp-snack-strip span {
+  background: #1d1715;
+  border-color: #372b25;
+}
+html[data-theme="dark"] .demo-cp-comic {
+  background: #231c18;
+  border-color: #3f3029;
+}
+html[data-theme="dark"] .demo-cp-comic code {
+  background: rgb(235 147 115 / .16);
+  color: #f6b298;
+}
+html[data-theme="dark"] .demo-cp-user-pill {
+  background: #33221c;
+  color: #f5d8cb;
+}
+html[data-theme="dark"] .demo-cp-code-lines span {
+  background: #2f2520;
+}
+html[data-theme="dark"] .demo-cp-badge {
+  background: #1c3126;
+  color: #93d6b0;
+}
+html[data-theme="dark"] .demo-cp--vision[data-scene=diff] .demo-cp-badge,
+html[data-theme="dark"] .demo-cp--vision[data-scene=reply] .demo-cp-badge,
+html[data-theme="dark"] .demo-cp-tool-grid span[data-active],
+html[data-theme="dark"] .demo-cp-wcard[data-active],
+html[data-theme="dark"] .demo-cp-snack-strip span[data-active] {
+  background: #38221a;
+  border-color: #d77757;
+  color: #f6b298;
+}
+html[data-theme="dark"] .demo-cp-wcard[data-active] strong { color: #f6b298; }
+html[data-theme="dark"] .demo-cp--vision[data-scene=dnd] .demo-cp-badge {
+  background: #2a2233;
+  color: #cdb8e6;
+}
+html[data-theme="dark"] .demo-cp-wardrobe-stage {
+  background: #1f1916;
+  border-color: #392c26;
+}
+html[data-theme="dark"] .demo-cp-time-pill {
+  background: #35231c;
+  color: #f3b196;
+}
+html[data-theme="dark"] .demo-cp-agent-list li[data-active] {
+  background: #261b17;
+  border-color: #8f4f39;
+}
+html[data-theme="dark"] .demo-cp-agent-list li[data-done] {
+  background: #17241d;
+  border-color: #2f5741;
+}
+html[data-theme="dark"] .demo-cp-wbar { background: #2d231e; }
+
+html[data-theme="dark"] .project-showcase--claudepet {
+  --sx-ink: #f0e5dd;
+  --sx-soft: #b29e93;
+  --sx-line: #3b2e28;
+  background: #141110;
+}
+html[data-theme="dark"] .project-showcase--claudepet.detail-showcase {
+  background: #171312;
+  box-shadow: 0 18px 44px -30px #000c;
+}
+html[data-theme="dark"] .cp-desktop {
+  border-color: #362a24;
+  background:
+    radial-gradient(circle at 1px 1px, rgb(215 140 112 / .14) 1px, transparent 0) 0 0 / 18px 18px,
+    linear-gradient(160deg, #1d1816, #151211);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 16px 34px -22px #000c;
+}
+html[data-theme="dark"] .cp-top-bar {
+  border-bottom-color: rgb(255 255 255 / .08);
+  background: rgb(26 21 19 / .84);
+}
+html[data-theme="dark"] .cp-watch-pill {
+  border-color: #3d2f28;
+  background: #241d1a;
+  color: #f0e5dd;
+}
+html[data-theme="dark"] .cp-watch-pill:hover { background: #2e241f; border-color: #6b4638; }
+html[data-theme="dark"] .cp-stat-chip { background: #261f1c; color: #ccb8ac; }
+html[data-theme="dark"] .cp-stat-chip--ctx { background: #36221b; color: #f5b397; }
+html[data-theme="dark"] .cp-bubble {
+  background: #241d1a;
+  border-color: #42332b;
+  box-shadow: 0 14px 30px -14px #000c, inset 0 1px 0 rgb(255 255 255 / .06);
+}
+html[data-theme="dark"] .cp-bubble::after {
+  background: #241d1a;
+  border-color: #42332b;
+}
+html[data-theme="dark"] .cp-bubble-btn {
+  background: #33241e;
+  border-color: #54382c;
+  color: #f5b397;
+}
+html[data-theme="dark"] .cp-bubble-btn:hover { background: #422c23; }
+html[data-theme="dark"] .cp-bubble-close:hover { background: #342924; }
+html[data-theme="dark"] .cp-agent-pill,
+html[data-theme="dark"] .cp-pomo-pill {
+  background: rgb(32 25 22 / .94);
+  border-color: #48352c;
+}
+html[data-theme="dark"] .cp-agent-pill[data-done="true"] {
+  background: rgb(22 36 28 / .96);
+  border-color: #346047;
+}
+html[data-theme="dark"] .cp-agent-bar { background: #352923; }
+html[data-theme="dark"] .cp-panel {
+  border-color: #362a24;
+  background: #1b1614;
+  box-shadow: 0 14px 30px -22px #000b;
+}
+html[data-theme="dark"] .cp-panel-tabs { background: #261f1c; }
+html[data-theme="dark"] .cp-panel-tabs button { color: #b59f94; }
+html[data-theme="dark"] .cp-panel-tabs button[aria-selected="true"] {
+  background: #332823;
+  color: #f6b397;
+  box-shadow: 0 2px 8px -2px #0008;
+}
+html[data-theme="dark"] .cp-quick-chips button,
+html[data-theme="dark"] .cp-outfit-card,
+html[data-theme="dark"] .cp-food-card {
+  background: #231c19;
+  border-color: #3b2e28;
+  color: #efe4dc;
+}
+html[data-theme="dark"] .cp-quick-chips button:hover,
+html[data-theme="dark"] .cp-outfit-card:hover,
+html[data-theme="dark"] .cp-food-card:hover {
+  background: #2e231e;
+  border-color: #6d4738;
+}
+html[data-theme="dark"] .cp-outfit-card[aria-pressed="true"] {
+  background: #39241c;
+  border-color: #d77757;
+}
+html[data-theme="dark"] .cp-outfit-tag { color: #f6b397; }
+html[data-theme="dark"] .cp-chat-form input {
+  background: #141110;
+  border-color: #3f312a;
+  color: #f0e5dd;
+}
+html[data-theme="dark"] .cp-panel-tip code {
+  background: #32231c;
+  color: #f4b196;
+}
+html[data-theme="dark"] .cp-activity-box {
+  background: #211a17;
+  border-color: #382b25;
+}
+html[data-theme="dark"] .cp-activity-head { color: #c7a999; }
+html[data-theme="dark"] .cp-activity-list span {
+  background: #39241c;
+  color: #f6b397;
+}
+html[data-theme="dark"] .cp-wardrobe-banner {
+  background: #2d1f19;
+  border-color: #4c3328;
+  color: #d7b8a8;
+}
+html[data-theme="dark"] .cp-wardrobe-banner strong { color: #f6b397; }
+html[data-theme="dark"] .cp-wardrobe-banner small { color: #b49a8d; }
+html[data-theme="dark"] .cp-tools-row button {
+  background: #29201c;
+  border-color: #41322b;
+  color: #d7bfb2;
+}
+html[data-theme="dark"] .cp-tools-row button:hover {
+  background: #382720;
+  color: #f6b397;
+}
+
+/* ===== MerryChristmas Dark Mode Overrides ===== */
+html[data-theme="dark"] #main[data-active-scene=merrychristmas] .water-scene {
+  background: #0d1322;
+}
+html[data-theme="dark"] .app-icon--merrychristmas {
+  border-color: rgb(240 207 136 / .36);
+}
+html[data-theme="dark"] #works [data-work-brand=merrychristmas] h3 {
+  color: #f0cf88;
+}
+html[data-theme="dark"] .project-title.project-title--merrychristmas {
+  background: linear-gradient(108deg, #f8e5b6 0%, #e7be6a 55%, #84d6bc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="dark"] #works [data-work-brand=merrychristmas] + .feature-tabs {
+  border-color: #2c354c;
+  background: #141a29;
+}
+html[data-theme="dark"] #works [data-work-brand=merrychristmas] + .feature-tabs .uiv-glider {
+  background: rgb(30 39 62 / .94);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(240 207 136 / .25);
+}
+html[data-theme="dark"] #works [data-work-brand=merrychristmas] + .feature-tabs button {
+  color: #a5b0c8;
+}
+html[data-theme="dark"] #works [data-work-brand=merrychristmas] + .feature-tabs button[aria-selected=true] {
+  color: #f4d694;
+}
+html[data-theme="dark"] .work-demonstration[data-demo-theme=merrychristmas] {
+  --demo-accent: #f0cf88;
+  --demo-wash: #1b2236;
+  --demo-line: #2c3650;
+  --demo-paper: #111624;
+  --demo-ink: #eef1f7;
+  --demo-muted: #a6b2ca;
+}
+html[data-theme="dark"] .demo-mc-chapters button,
+html[data-theme="dark"] .demo-mc-steps li {
+  background: #161d30;
+  border-color: #2b3550;
+  color: #c5cfe4;
+}
+html[data-theme="dark"] .demo-mc-chapters button span { color: #e8c474; }
+html[data-theme="dark"] .demo-mc-chapters button[aria-pressed="true"],
+html[data-theme="dark"] .demo-mc-steps li[data-active="true"] {
+  background: #232d48;
+  border-color: rgb(240 207 136 / .52);
+  color: #fff3d2;
+}
+html[data-theme="dark"] .demo-mc-steps li[data-active="true"] i {
+  background: #f0cf88;
+  box-shadow: 0 0 8px rgb(240 207 136 / .55);
+}
+html[data-theme="dark"] .project-showcase--merrychristmas {
+  --sx-ink: #eef2fa;
+  --sx-soft: #a8b4cb;
+  --sx-line: #2a344c;
+  background: linear-gradient(155deg, #101625 0%, #151e33 100%);
+}
+html[data-theme="dark"] .project-showcase--merrychristmas.detail-showcase {
+  background: transparent;
+}
+html[data-theme="dark"] .project-showcase--merrychristmas .sx-identity strong { color: #f6e1ae; }
+html[data-theme="dark"] .project-showcase--merrychristmas .sx-actions .uiv-wise { --wise-color: #f0cf88; }
+html[data-theme="dark"] .mc-info-rail {
+  background: #161e32;
+  border-color: #2b3652;
+  box-shadow: 0 18px 36px -26px #000c;
+}
+html[data-theme="dark"] .mc-rail-badge {
+  background: rgb(240 207 136 / .12);
+  border-color: rgb(240 207 136 / .32);
+  color: #f4d694;
+}
+html[data-theme="dark"] .mc-rail-title { color: #f6efe0; }
+html[data-theme="dark"] .mc-rail-list li {
+  background: #1c2640;
+  border-color: #2e3b5c;
+}
+html[data-theme="dark"] .mc-rail-list strong { color: #f4efe3; }
+html[data-theme="dark"] .mc-play-link {
+  background: linear-gradient(135deg, #273e72, #375494);
+  border-color: rgb(240 207 136 / .52);
+}
+html[data-theme="dark"] .mc-repo-link {
+  background: #1e2842;
+  border-color: #324064;
+  color: #cfd8ea !important;
+}
+html[data-theme="dark"] .mc-repo-link:hover {
+  background: #273456;
+  color: #fff4d6 !important;
+}

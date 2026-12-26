@@ -1,8 +1,10 @@
 import { freeChatDemos } from './work-demo-freechat.js';
 import { codexDemos } from './work-demo-continue.js';
 import { wztiDemos } from './work-demo-wzti.js';
+import { claudePetDemos } from './work-demo-claudepet.js';
+import { merryChristmasDemos } from './work-demo-merrychristmas.js';
 
-const demonstrations = { freechat: freeChatDemos, 'codex-continue': codexDemos, wzti: wztiDemos };
+const demonstrations = { freechat: freeChatDemos, 'codex-continue': codexDemos, wzti: wztiDemos, claudepet: claudePetDemos, merrychristmas: merryChristmasDemos };
 
 export function workDemonstration(id, feature, label, closed = false) {
   const deck = demonstrations[id][feature];

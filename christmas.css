@@ -813,6 +813,16 @@ html[data-theme="dark"] .xmas-shelf-slot.is-locked img {
   .xmas-corner {
     right: 12px;
     bottom: 14px;
+    transition: opacity .28s ease, transform .32s cubic-bezier(.22, 1, .36, 1), bottom .32s cubic-bezier(.22, 1, .36, 1);
+  }
+  body.home .xmas-corner {
+    bottom: 120px;
+    right: 8px;
+  }
+  body.home:has(.studio-scroll.is-project-phase) .xmas-corner {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px) scale(.88);
   }
   .xmas-tree-btn {
     width: 62px;

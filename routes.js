@@ -2,7 +2,7 @@ import { articles } from './articles.js';
 import { novels } from './novels.js';
 import { photos } from './photos.js';
 import { videos } from './videos.js';
-const projects = new Set(['freechat', 'codex-continue', 'wzti']);
+const projects = new Set(['freechat', 'codex-continue', 'wzti', 'claudepet', 'merrychristmas']);
 const articleIds = new Set(articles.map(article => article.id));
 const photoTitles = new Set(photos.map(photo => photo.title));
 const videoIds = new Set(videos.map(video => video.id));
